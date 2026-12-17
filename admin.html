@@ -71,10 +71,8 @@
       </button>
     </div>
 
-    <!-- زر الصيانة -->
     <div class="px-4 py-2 bg-gray-900 border-b border-gray-800">
-      <button id="maintenance-toggle-btn" onclick="toggleMaintenanceMode()"
-              class="w-full font-bold py-2 text-xs rounded transition flex items-center justify-center bg-green-600 text-white hover:bg-green-700">
+      <button id="maintenance-toggle-btn" onclick="toggleMaintenanceMode()" class="w-full font-bold py-2 text-xs rounded transition flex items-center justify-center bg-green-600 text-white hover:bg-green-700">
         <i class="fa-solid fa-store mr-2"></i>
         <span id="maintenance-toggle-text">المتجر يعمل — اضغط للإيقاف</span>
       </button>
@@ -88,7 +86,10 @@
       </button>
       <button onclick="switchView('products', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg"><i class="fa-solid fa-bottle-droplet w-6 mr-3"></i> المنتجات</button>
       <button onclick="switchView('bundles', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg"><i class="fa-solid fa-gift w-6 mr-3"></i> الباقات والعروض</button>
-      <button onclick="switchView('reviews', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg"><i class="fa-solid fa-star w-6 mr-3"></i> التقييمات</button>
+      <button onclick="switchView('reviews', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center justify-between px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg">
+        <span class="flex items-center"><i class="fa-solid fa-star w-6 mr-3"></i> التقييمات</span>
+        <span id="reviews-badge" class="hidden bg-amber-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg">0</span>
+      </button>
       <button onclick="switchView('coupons', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg"><i class="fa-solid fa-ticket w-6 mr-3"></i> الكوبونات</button>
       <button onclick="switchView('settings', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg"><i class="fa-solid fa-gear w-6 mr-3"></i> الإعدادات</button>
     </nav>
@@ -194,6 +195,11 @@
       <!-- Reviews -->
       <div id="view-reviews" class="view-section">
         <h2 class="text-2xl font-bold mb-6 md:mb-8">التقييمات</h2>
+        <div class="flex gap-2 mb-5 flex-wrap">
+          <button onclick="setReviewFilter('pending')" data-rf="pending" class="rfilter-btn px-4 py-2 text-xs font-bold border rounded transition border-[#1C1917] bg-[#1C1917] text-white">قيد المراجعة</button>
+          <button onclick="setReviewFilter('approved')" data-rf="approved" class="rfilter-btn px-4 py-2 text-xs font-bold border rounded transition border-gray-300 bg-white text-gray-700 hover:border-[#1C1917]">تم الموافقة</button>
+          <button onclick="setReviewFilter('all')" data-rf="all" class="rfilter-btn px-4 py-2 text-xs font-bold border rounded transition border-gray-300 bg-white text-gray-700 hover:border-[#1C1917]">الكل</button>
+        </div>
         <div id="reviews-list-admin" class="space-y-4"></div>
       </div>
 
@@ -217,7 +223,6 @@
         <div class="bg-white p-4 md:p-8 border border-gray-200 shadow-sm max-w-5xl mx-auto rounded-lg">
           <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-8 md:space-y-10">
 
-            <!-- 1 الهوية واللوجو والصيانة -->
             <div class="bg-amber-50/50 border border-amber-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-amber-200 pb-2 mb-4 text-amber-900">الهوية والعملة واللوجو</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -225,7 +230,6 @@
                 <div><label class="block text-xs font-bold mb-1">عنوان الصفحة (Title)</label><input type="text" id="set-page-title" class="w-full border p-2 text-sm bg-white outline-none rounded"></div>
                 <div><label class="block text-xs font-bold mb-1">رمز العملة</label><input type="text" id="set-currency" class="w-full border p-2 text-sm bg-white outline-none rounded"></div>
                 <div><label class="block text-xs font-bold mb-1">سنة الفوتر</label><input type="text" id="set-footer-year" class="w-full border p-2 text-sm bg-white outline-none rounded"></div>
-
                 <div class="sm:col-span-2 bg-white p-4 border border-amber-200 mt-2 rounded">
                   <label class="block text-xs font-bold mb-2">شعار الموقع (اللوجو)</label>
                   <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
@@ -234,7 +238,6 @@
                     <img id="current-logo-preview" src="" class="h-12 object-contain hidden bg-white border p-1 rounded">
                   </div>
                 </div>
-
                 <div class="sm:col-span-2 bg-red-50 border border-red-200 p-4 mt-2 rounded">
                   <h4 class="font-bold text-xs text-red-900 mb-3 border-b border-red-200 pb-2">نصوص صفحة الصيانة</h4>
                   <p class="text-[11px] text-red-800 mb-3">زر تشغيل/إيقاف الصيانة موجود أعلى القائمة الجانبية.</p>
@@ -246,7 +249,6 @@
               </div>
             </div>
 
-            <!-- 2 الهيدر -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">الهيدر والقائمة</h3>
               <div class="mb-4"><label class="block text-xs font-bold mb-1">الشريط العلوي (اتركه فاضي لإخفائه)</label><input type="text" id="set-top-bar" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
@@ -263,7 +265,6 @@
               </div>
             </div>
 
-            <!-- 3 البحث -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">البحث والفلترة</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -279,7 +280,6 @@
               </div>
             </div>
 
-            <!-- 4 كروت الهيرو -->
             <div class="bg-amber-50/50 border border-amber-200 p-4 md:p-6 rounded-lg space-y-4">
               <h3 class="font-bold text-sm border-b border-amber-200 pb-2 text-amber-900">كروت الهيرو الثلاثة</h3>
               <div class="bg-white p-3 border rounded space-y-2">
@@ -314,7 +314,6 @@
               </div>
             </div>
 
-            <!-- 5 فيديو الافتتاح -->
             <div class="bg-indigo-50 border border-indigo-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-indigo-200 pb-2 mb-4 text-indigo-900">فيديو الافتتاح (Intro)</h3>
               <p class="text-[11px] text-gray-600 mb-3">فيديو قصير يظهر أول ما العميل يفتح الموقع (5 ثواني افتراضيًا أو لما الفيديو يخلص). لو مش مضاف، الموقع يفتح عادي.</p>
@@ -341,7 +340,6 @@
               </div>
             </div>
 
-            <!-- 6 المنتجات -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">قسم المنتجات</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -354,7 +352,6 @@
               </div>
             </div>
 
-            <!-- 7 العروض -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">قسم العروض</h3>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -364,17 +361,19 @@
               </div>
             </div>
 
-            <!-- 8 التقييمات -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">قسم التقييمات</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <div><label class="block text-[10px] font-bold mb-1">الكلمة الصغيرة فوق العنوان</label><input type="text" id="set-reviews-kicker" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1">عنوان القسم</label><input type="text" id="set-sec-reviews" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1">نص "مفيش تقييمات"</label><input type="text" id="set-no-reviews-text" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
+                <div><label class="block text-[10px] font-bold mb-1">عنوان قسم الآراء (في العرض)</label><input type="text" id="set-reviews-section-title" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
+                <div><label class="block text-[10px] font-bold mb-1">عنوان فورم إضافة تقييم</label><input type="text" id="set-add-review-text" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
+                <div><label class="block text-[10px] font-bold mb-1">زرار إرسال التقييم</label><input type="text" id="set-submit-review-btn" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
+                <div class="sm:col-span-2"><label class="block text-[10px] font-bold mb-1">ملاحظة "سيظهر بعد الموافقة"</label><input type="text" id="set-review-pending-note" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
               </div>
             </div>
 
-            <!-- 9 السلة -->
             <div class="bg-blue-50 border border-blue-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-blue-200 pb-2 mb-4 text-blue-900">السلة</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -385,13 +384,12 @@
                 <div><label class="block text-[10px] font-bold mb-1 text-blue-900">نص حقل الكوبون</label><input type="text" id="set-coupon-ph" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1 text-blue-900">زرار تطبيق الكوبون</label><input type="text" id="set-coupon-btn" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1 text-blue-900">رسالة كوبون غير صالح</label><input type="text" id="set-coupon-invalid" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
-                <div><label class="block text-[10px] font-bold mb-1 text-blue-900">رسالة كوبون تم تطبيقه (قبل %)</label><input type="text" id="set-coupon-applied" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
+                <div><label class="block text-[10px] font-bold mb-1 text-blue-900">رسالة كوبون تم تطبيقه</label><input type="text" id="set-coupon-applied" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1 text-blue-900">نص "الإجمالي:"</label><input type="text" id="set-cart-total" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1 text-blue-900">زرار "إتمام الطلب"</label><input type="text" id="set-cart-checkout-btn" class="w-full border border-blue-300 p-2 text-xs bg-white outline-none rounded"></div>
               </div>
             </div>
 
-            <!-- 10 العرض السريع والواتساب -->
             <div class="bg-green-50 border border-green-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-green-200 pb-2 mb-4 text-green-900">العرض السريع والواتساب</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -404,7 +402,6 @@
               </div>
             </div>
 
-            <!-- 11 صفحة الشحن -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">صفحة الشحن</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -424,11 +421,10 @@
                 <div><label class="block text-[10px] font-bold mb-1">زرار تأكيد الطلب</label><input type="text" id="set-confirm-btn" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
                 <div><label class="block text-[10px] font-bold mb-1">نص "جاري تأكيد الطلب..."</label><input type="text" id="set-co-submitting" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
                 <div class="sm:col-span-2"><label class="block text-[10px] font-bold mb-1">رسالة نجاح الطلب</label><input type="text" id="set-order-success" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
-                <div><label class="block text-[10px] font-bold mb-1">رسالة فشل الطلب (قبل الخطأ)</label><input type="text" id="set-order-error" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
+                <div><label class="block text-[10px] font-bold mb-1">رسالة فشل الطلب</label><input type="text" id="set-order-error" class="w-full border p-2 text-xs bg-white outline-none rounded"></div>
               </div>
             </div>
 
-            <!-- 12 الشحن والتوصيل -->
             <div class="bg-blue-50 border border-blue-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-blue-200 pb-2 mb-4 text-blue-800">إعدادات الشحن والتوصيل</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -448,7 +444,6 @@
               </div>
             </div>
 
-            <!-- 13 الفوتر والتواصل -->
             <div class="bg-gray-50 border border-gray-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b pb-2 mb-4">الفوتر والتواصل</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -480,7 +475,6 @@
   </main>
 </div>
 
-<!-- Product Modal -->
 <div id="product-modal" class="fixed inset-0 z-[60] bg-black/60 hidden items-center justify-center p-4 backdrop-blur-sm">
   <div class="bg-white w-full max-w-lg overflow-hidden flex flex-col max-h-[95vh] md:max-h-[90vh] shadow-2xl border border-gray-200 rounded-lg">
     <div class="bg-black p-4 md:p-5 flex justify-between items-center shrink-0"><h3 class="text-base md:text-lg text-white">إضافة / تعديل منتج</h3><button onclick="document.getElementById('product-modal').classList.add('hidden'); document.getElementById('product-modal').classList.remove('flex');" class="text-gray-400 hover:text-white text-2xl">&times;</button></div>
@@ -509,8 +503,6 @@
           <div><label class="block text-xs font-bold mb-1">الحجم الافتراضي</label><input type="text" id="prod-size" required class="w-full border p-2 text-sm bg-gray-50 outline-none rounded"></div>
           <div><label class="block text-xs font-bold mb-1">الهرم العطري</label><input type="text" id="prod-notes" required class="w-full border p-2 text-sm bg-gray-50 outline-none rounded"></div>
         </div>
-
-        <!-- صور متعددة -->
         <div class="bg-gray-50 border border-dashed border-gray-300 p-4 rounded">
           <label class="block text-xs font-bold text-gray-700 mb-2">صور المنتج (يمكن إضافة أكثر من صورة)</label>
           <input type="file" id="prod-images-file" accept="image/*" multiple class="w-full text-xs text-gray-600">
@@ -521,21 +513,17 @@
             <button type="button" onclick="addProductImageUrl()" class="bg-black text-white px-3 py-2 text-xs font-bold rounded">إضافة</button>
           </div>
         </div>
-
-        <!-- فيديو المنتج -->
         <div class="bg-gray-50 border border-dashed border-gray-300 p-4 rounded">
           <label class="block text-xs font-bold text-gray-700 mb-2">فيديو المنتج (اختياري)</label>
           <input type="file" id="prod-video-file" accept="video/mp4,video/webm" class="w-full text-xs text-gray-600">
           <input type="url" id="prod-video-url" placeholder="أو رابط فيديو MP4" dir="ltr" class="w-full border p-2 text-xs bg-white outline-none rounded text-left mt-2">
         </div>
-
         <button type="submit" id="save-prod-btn" class="w-full bg-black text-white font-bold py-3 mt-2 text-sm hover:bg-gray-800 transition rounded">حفظ</button>
       </form>
     </div>
   </div>
 </div>
 
-<!-- Order Modal -->
 <div id="order-modal" class="fixed inset-0 z-[60] bg-black/60 hidden items-center justify-center p-4 backdrop-blur-sm">
   <div class="bg-white w-full max-w-lg overflow-hidden flex flex-col max-h-[95vh] md:max-h-[90vh] shadow-2xl border border-gray-200 rounded-lg">
     <div class="bg-black p-4 md:p-5 flex justify-between items-center shrink-0"><h3 class="text-base md:text-lg text-white">تفاصيل الطلب</h3><button onclick="document.getElementById('order-modal').classList.add('hidden'); document.getElementById('order-modal').classList.remove('flex');" class="text-gray-400 hover:text-white text-2xl">&times;</button></div>
@@ -576,8 +564,9 @@ let currentLogoUrl = '';
 let settingsMaintenanceMode = false;
 let newOrdersCount = 0, isFirstLoad = true, audioCtx, originalTitle = document.title, flashInterval;
 let _prodImages = [];
+let currentReviewFilter = 'pending';
+let allReviewsCache = [];
 
-/* ===== Media Processor ===== */
 window.SELECTMedia = {
   async processImage(file, opts = {}) {
     const { aspect = null, maxWidth = 1800, quality = 0.92, maxSizeMB = 1.2 } = opts;
@@ -619,7 +608,6 @@ window.SELECTMedia = {
 const badWords = ['كسم','خرا','زبالة','حيوان','غبي','عبيط','كلب','عرص','شرموط','قحب','خول','لبوة','طيز','كس','نيك','متناك','شرموطة','fuck','shit','bitch','asshole','pussy'];
 function censorText(text){ if(!text) return ''; let clean=text; badWords.forEach(w=>{ clean=clean.replace(new RegExp(w,'gi'),'***'); }); return clean; }
 
-/* ===== Sound & Notifications ===== */
 async function enableSound(){
   try{
     const AudioContextType = window.AudioContext || window.webkitAudioContext;
@@ -655,7 +643,6 @@ function startFlashingTitle(){ if(flashInterval) return; let orig=true; flashInt
 function stopFlashingTitle(){ clearInterval(flashInterval); flashInterval=null; document.title=originalTitle; }
 window.addEventListener('focus', ()=>stopFlashingTitle());
 
-/* ===== Sidebar ===== */
 function setSidebarOpen(open){
   const sidebar=document.getElementById('admin-sidebar');
   sidebar.classList.toggle('translate-x-full',!open);
@@ -670,7 +657,6 @@ window.addEventListener('resize', ()=>setSidebarOpen(false));
 window.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSidebarOnMobile(); });
 setSidebarOpen(false);
 
-/* ===== Auth ===== */
 document.getElementById('login-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const { error } = await supabaseClient.auth.signInWithPassword({ email:document.getElementById('email').value, password:document.getElementById('password').value });
@@ -716,7 +702,6 @@ async function loadData(){
   try{ await loadSettings(); }catch(_){}
 }
 
-/* ===== Stats ===== */
 async function loadStatsAndCharts(){
   const { data: orders } = await supabaseClient.from('orders').select('*').neq('status','cancelled');
   const { count: visitCount } = await supabaseClient.from('visits').select('*',{count:'exact',head:true});
@@ -752,7 +737,6 @@ async function loadStatsAndCharts(){
   }
 }
 
-/* ===== Orders ===== */
 async function loadOrders(){
   const { data: orders, error } = await supabaseClient.from('orders').select('*').order('created_at',{ascending:false});
   if(error){ document.getElementById('orders-list').innerHTML=`<tr><td colspan="9" class="text-center p-4 text-red-500 font-bold">حدث خطأ: ${error.message}</td></tr>`; return; }
@@ -822,7 +806,6 @@ function exportOrdersToCSV(){
   const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=`orders_${Date.now()}.csv`; link.click();
 }
 
-/* ===== Products ===== */
 async function loadProducts(){
   const { data: products } = await supabaseClient.from('products').select('*');
   allProductsList = products || [];
@@ -972,7 +955,6 @@ async function saveProduct(e){
 }
 async function deleteProduct(id){ if(confirm('حذف المنتج؟')){ await checkedQuery(supabaseClient.from('products').delete().eq('id',id)); loadProducts(); loadStatsAndCharts(); } }
 
-/* ===== Bundles ===== */
 async function loadBundles(){
   const { data } = await supabaseClient.from('bundles').select('*').order('created_at',{ascending:false});
   const list=document.getElementById('bundles-list'); list.innerHTML='';
@@ -1011,30 +993,84 @@ async function saveBundle(e){
 async function deleteBundle(id){ if(confirm('حذف الباقة؟')){ await checkedQuery(supabaseClient.from('bundles').delete().eq('id',id)); loadBundles(); } }
 
 /* ===== Reviews ===== */
+function setReviewFilter(f){
+  currentReviewFilter = f;
+  document.querySelectorAll('.rfilter-btn').forEach(b=>{
+    const active = b.dataset.rf === f;
+    b.className = `rfilter-btn px-4 py-2 text-xs font-bold border rounded transition ${active?'border-[#1C1917] bg-[#1C1917] text-white':'border-gray-300 bg-white text-gray-700 hover:border-[#1C1917]'}`;
+  });
+  renderReviewsList();
+}
+
 async function loadReviews(){
   const { data } = await supabaseClient.from('reviews').select('*, products(name)').order('created_at',{ascending:false});
-  const list=document.getElementById('reviews-list-admin'); list.innerHTML='';
-  if(!data || !data.length){ list.innerHTML='<p class="text-gray-500 bg-white p-6 border text-xs text-center rounded">لا يوجد تقييمات.</p>'; return; }
-  data.forEach(r=>{
-    const isPending=r.status==='pending';
-    list.innerHTML += `<div class="bg-white p-4 shadow-sm border ${isPending?'border-black':'border-gray-200'} flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-lg">
-      <div>
-        <p class="font-bold text-black text-sm">${censorText(r.customer_name)} <span class="text-xs text-gray-500 font-normal">(على: ${censorText(r.products?.name)||'محذوف'})</span></p>
-        <p class="text-black text-xs mt-1">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</p>
-        <p class="text-gray-600 text-xs mt-2">${censorText(r.comment)}</p>
-        <span class="text-[10px] font-bold mt-2 inline-block px-2 py-1 border ${isPending?'border-black text-black':'border-gray-300 text-gray-500'} rounded">${isPending?'قيد المراجعة':'تم الموافقة'}</span>
-      </div>
-      <div class="flex gap-2 w-full md:w-auto">
-        ${isPending?`<button onclick="approveReview(${r.id})" class="flex-1 md:flex-none bg-black text-white px-3 py-2 md:py-1.5 text-xs font-bold hover:bg-gray-800 rounded">موافقة</button>`:''}
-        <button onclick="deleteReview(${r.id})" class="flex-1 md:flex-none bg-red-50 text-red-600 px-3 py-2 md:py-1.5 text-xs font-bold hover:bg-red-100 rounded">حذف</button>
-      </div>
-    </div>`;
-  });
-}
-async function approveReview(id){ await checkedQuery(supabaseClient.from('reviews').update({status:'approved'}).eq('id',id)); loadReviews(); }
-async function deleteReview(id){ if(confirm('حذف التقييم؟')){ await checkedQuery(supabaseClient.from('reviews').delete().eq('id',id)); loadReviews(); } }
+  allReviewsCache = data || [];
 
-/* ===== Coupons ===== */
+  const pendingCount = allReviewsCache.filter(r => r.status === 'pending').length;
+  const badge = document.getElementById('reviews-badge');
+  if(badge){
+    if(pendingCount > 0){ badge.textContent = pendingCount; badge.classList.remove('hidden'); }
+    else badge.classList.add('hidden');
+  }
+  renderReviewsList();
+}
+
+function renderReviewsList(){
+  const list = document.getElementById('reviews-list-admin');
+  if(!list) return;
+
+  let data = allReviewsCache;
+  if(currentReviewFilter === 'pending') data = data.filter(r => r.status === 'pending');
+  else if(currentReviewFilter === 'approved') data = data.filter(r => r.status === 'approved');
+
+  if(!data.length){
+    const empty = currentReviewFilter === 'pending' ? 'لا يوجد تقييمات جديدة قيد المراجعة.'
+                : currentReviewFilter === 'approved' ? 'لا يوجد تقييمات موافق عليها.'
+                : 'لا يوجد تقييمات.';
+    list.innerHTML = `<p class="text-gray-500 bg-white p-6 border text-xs text-center rounded">${empty}</p>`;
+    return;
+  }
+
+  list.innerHTML = data.map(r=>{
+    const isPending = r.status === 'pending';
+    const stars = '★'.repeat(r.rating) + '☆'.repeat(Math.max(0, 5 - r.rating));
+    const date = new Date(r.created_at).toLocaleDateString('ar-EG');
+    return `
+      <div class="bg-white p-4 shadow-sm border ${isPending?'border-amber-500':'border-gray-200'} flex flex-col md:flex-row justify-between items-start md:items-center gap-4 rounded-lg">
+        <div class="flex-1">
+          <p class="font-bold text-black text-sm">
+            ${censorText(r.customer_name)}
+            <span class="text-xs text-gray-500 font-normal">(على: ${censorText(r.products?.name) || 'محذوف'})</span>
+          </p>
+          <p class="text-[#B48A54] text-sm mt-1 leading-none">${stars}</p>
+          <p class="text-gray-600 text-xs mt-2 leading-relaxed whitespace-pre-line">${censorText(r.comment)}</p>
+          <div class="flex items-center gap-2 mt-2">
+            <span class="text-[10px] font-bold px-2 py-1 border rounded ${isPending?'border-amber-500 text-amber-700 bg-amber-50':'border-green-300 text-green-700 bg-green-50'}">
+              ${isPending?'قيد المراجعة':'تم الموافقة'}
+            </span>
+            <span class="text-[10px] text-gray-400">${date}</span>
+          </div>
+        </div>
+        <div class="flex gap-2 w-full md:w-auto">
+          ${isPending ? `<button onclick="approveReview(${r.id})" class="flex-1 md:flex-none bg-black text-white px-4 py-2 md:py-1.5 text-xs font-bold hover:bg-gray-800 rounded"><i class="fa-solid fa-check mr-1"></i> موافقة</button>` : ''}
+          <button onclick="deleteReview(${r.id})" class="flex-1 md:flex-none bg-red-50 text-red-600 px-4 py-2 md:py-1.5 text-xs font-bold hover:bg-red-100 rounded"><i class="fa-solid fa-trash mr-1"></i> حذف</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function approveReview(id){
+  await checkedQuery(supabaseClient.from('reviews').update({status:'approved'}).eq('id',id));
+  showAdminToast('✅ تمت الموافقة على التقييم — سيظهر الآن في المتجر');
+  loadReviews();
+}
+async function deleteReview(id){
+  if(confirm('حذف التقييم نهائياً؟')){
+    await checkedQuery(supabaseClient.from('reviews').delete().eq('id',id));
+    loadReviews();
+  }
+}
+
 async function loadCoupons(){
   const { data } = await supabaseClient.from('coupons').select('*').order('created_at',{ascending:false});
   const list=document.getElementById('coupons-list'); list.innerHTML='';
@@ -1062,7 +1098,6 @@ async function saveCoupon(e){
 }
 async function deleteCoupon(id){ if(confirm('حذف الكوبون؟')){ await checkedQuery(supabaseClient.from('coupons').delete().eq('id',id)); loadCoupons(); } }
 
-/* ===== Maintenance Toggle ===== */
 function updateMaintenanceButton(){
   const btn = document.getElementById('maintenance-toggle-btn');
   const txt = document.getElementById('maintenance-toggle-text');
@@ -1099,7 +1134,6 @@ async function toggleMaintenanceMode(){
   }
 }
 
-/* ===== Settings ===== */
 async function uploadEditorialImage(fileInputId, hiddenUrlId){
   const input=document.getElementById(fileInputId);
   let url=document.getElementById(hiddenUrlId)?.value || '';
@@ -1125,7 +1159,6 @@ async function loadSettings(){
     'set-footer-year': data.footer_year || '2024',
     'set-maint-title': data.maintenance_title || 'نعتذر عن الإزعاج',
     'set-maint-msg': data.maintenance_message || 'المتجر تحت الصيانة حالياً، سنعود قريباً إن شاء الله.',
-
     'set-top-bar': data.top_bar_text || '',
     'set-nav-home': data.nav_home || 'Home',
     'set-nav-winter': data.nav_winter || 'Winter Fragrances',
@@ -1136,7 +1169,6 @@ async function loadSettings(){
     'set-mnav-winter': data.nav_mobile_winter || 'Winter',
     'set-mnav-summer': data.nav_mobile_summer || 'Summer',
     'set-mnav-forher': data.nav_mobile_forher || 'For Her',
-
     'set-search': data.search_placeholder || 'ابحث عن عطر أو ماركة...',
     'set-cat-all': data.cat_all || 'الكل',
     'set-cat-men': data.cat_men || 'رجالي',
@@ -1146,7 +1178,6 @@ async function loadSettings(){
     'set-filter-low': data.filter_low || 'أقل من 500 ج.م',
     'set-filter-mid': data.filter_mid || '500 - 1000 ج.م',
     'set-filter-high': data.filter_high || 'أكثر من 1000 ج.م',
-
     'set-c1-title': data.card1_title || 'WINTER FRAGRANCES',
     'set-c1-sub': data.card1_subtitle || 'عطور شتوية دافئة',
     'set-c1-video': data.card1_video || '',
@@ -1159,25 +1190,24 @@ async function loadSettings(){
     'set-c3-sub': data.card3_subtitle || 'توقيع أنثوي راقٍ',
     'set-c3-video': data.card3_video || '',
     'set-c3-img': data.card3_image || '',
-
     'set-intro-video-url': data.intro_video_url || '',
     'set-intro-video-duration': data.intro_video_duration ?? 5,
-
     'set-products-kicker': data.products_kicker || 'Our Collection',
     'set-sec-products': data.section_products_title || 'مجموعتنا الحصرية',
     'set-no-products-text': data.no_products_text || 'لا توجد منتجات مطابقة.',
     'set-sold-out-text': data.sold_out_text || 'Sold Out',
     'set-sold-out-btn': data.sold_out_btn_text || 'نفذت',
     'set-add-btn': data.add_btn_text || 'أضف',
-
     'set-bundles-kicker': data.bundles_kicker || 'Exclusive Sets',
     'set-bundles-title': data.bundles_title || 'عروض لا تُقاوم',
     'set-bundles-items': data.bundles_items_label || 'تحتوي على {count} قطع',
-
     'set-reviews-kicker': data.reviews_kicker || 'Testimonials',
     'set-sec-reviews': data.section_reviews_title || 'آراء عملائنا',
     'set-no-reviews-text': data.no_reviews_text || 'كن أول من يشاركنا رأيه!',
-
+    'set-reviews-section-title': data.reviews_section_title || 'آراء العملاء',
+    'set-add-review-text': data.add_review_text || 'أضف تقييمك',
+    'set-submit-review-btn': data.submit_review_btn || 'إرسال التقييم',
+    'set-review-pending-note': data.review_pending_note || 'سيظهر تقييمك بعد مراجعة الإدارة',
     'set-cart-title': data.cart_title || 'حقيبة التسوق',
     'set-cart-empty-text': data.cart_empty_text || 'حقيبتك فارغة',
     'set-cart-empty-toast': data.cart_empty_toast || 'الحقيبة فارغة',
@@ -1188,13 +1218,11 @@ async function loadSettings(){
     'set-coupon-applied': data.coupon_applied_prefix || 'تم تطبيق خصم',
     'set-cart-total': data.cart_total_text || 'الإجمالي:',
     'set-cart-checkout-btn': data.cart_checkout_btn || 'إتمام الطلب',
-
     'set-select-size-text': data.select_size_text || 'اختر الحجم:',
     'set-add-to-cart-text': data.add_to_cart_text || 'أضف للسلة',
     'set-wa-order-btn': data.wa_order_btn_text || 'اطلب عبر واتساب',
     'set-wa-float': data.wa_float_text || 'تواصل عبر واتساب',
     'set-wa-msg': data.wa_order_text || 'أريد طلب هذا المنتج:',
-
     'set-checkout-title': data.checkout_title || 'بيانات الشحن',
     'set-lbl-name': data.name_label || 'الاسم بالكامل',
     'set-lbl-phone': data.phone_label || 'رقم الهاتف',
@@ -1212,7 +1240,6 @@ async function loadSettings(){
     'set-co-submitting': data.checkout_submitting_text || 'جاري تأكيد الطلب...',
     'set-order-success': data.order_success_text || 'تم استلام طلبك بنجاح! سنتواصل معك قريباً.',
     'set-order-error': data.order_error_prefix || 'تعذر إرسال الطلب:',
-
     'set-ship-cairo': data.shipping_cairo ?? 60,
     'set-ship-delta': data.shipping_delta ?? 80,
     'set-ship-upper': data.shipping_upper ?? 90,
@@ -1220,7 +1247,6 @@ async function loadSettings(){
     'set-address-ph': data.address_placeholder_text || 'الحي، الشارع، رقم العمارة...',
     'set-ship-label': data.shipping_label_text || 'مصاريف الشحن:',
     'set-free-ship-text': data.free_shipping_text || 'شحن مجاني',
-
     'set-footer-brand': data.footer_brand || data.site_name || 'SELECT',
     'set-footer-contact-title': data.footer_contact_title || 'تواصل معنا',
     'set-footer': data.footer_text || '',
@@ -1308,7 +1334,6 @@ async function saveSettings(e){
       logo_url: logoUrl,
       maintenance_title: censorText(V('set-maint-title')),
       maintenance_message: censorText(V('set-maint-msg')),
-
       top_bar_text: censorText(V('set-top-bar')),
       nav_home: censorText(V('set-nav-home')),
       nav_winter: censorText(V('set-nav-winter')),
@@ -1319,7 +1344,6 @@ async function saveSettings(e){
       nav_mobile_winter: censorText(V('set-mnav-winter')),
       nav_mobile_summer: censorText(V('set-mnav-summer')),
       nav_mobile_forher: censorText(V('set-mnav-forher')),
-
       search_placeholder: censorText(V('set-search')),
       cat_all: censorText(V('set-cat-all')),
       cat_men: censorText(V('set-cat-men')),
@@ -1329,7 +1353,6 @@ async function saveSettings(e){
       filter_low: censorText(V('set-filter-low')),
       filter_mid: censorText(V('set-filter-mid')),
       filter_high: censorText(V('set-filter-high')),
-
       card1_title: censorText(V('set-c1-title')),
       card1_subtitle: censorText(V('set-c1-sub')),
       card1_image: card1Image,
@@ -1342,26 +1365,25 @@ async function saveSettings(e){
       card3_subtitle: censorText(V('set-c3-sub')),
       card3_image: card3Image,
       card3_video: V('set-c3-video').trim(),
-
       intro_video_url: introUrl || null,
       intro_video_enabled: C('set-intro-video-enabled'),
       intro_video_duration: Math.max(2, parseInt(V('set-intro-video-duration'))||5),
-
       products_kicker: censorText(V('set-products-kicker')),
       section_products_title: censorText(V('set-sec-products')),
       no_products_text: censorText(V('set-no-products-text')),
       sold_out_text: censorText(V('set-sold-out-text')),
       sold_out_btn_text: censorText(V('set-sold-out-btn')),
       add_btn_text: censorText(V('set-add-btn')),
-
       bundles_kicker: censorText(V('set-bundles-kicker')),
       bundles_title: censorText(V('set-bundles-title')),
       bundles_items_label: censorText(V('set-bundles-items')),
-
       reviews_kicker: censorText(V('set-reviews-kicker')),
       section_reviews_title: censorText(V('set-sec-reviews')),
       no_reviews_text: censorText(V('set-no-reviews-text')),
-
+      reviews_section_title: censorText(V('set-reviews-section-title')),
+      add_review_text: censorText(V('set-add-review-text')),
+      submit_review_btn: censorText(V('set-submit-review-btn')),
+      review_pending_note: censorText(V('set-review-pending-note')),
       cart_title: censorText(V('set-cart-title')),
       cart_empty_text: censorText(V('set-cart-empty-text')),
       cart_empty_toast: censorText(V('set-cart-empty-toast')),
@@ -1372,14 +1394,12 @@ async function saveSettings(e){
       coupon_applied_prefix: censorText(V('set-coupon-applied')),
       cart_total_text: censorText(V('set-cart-total')),
       cart_checkout_btn: censorText(V('set-cart-checkout-btn')),
-
       select_size_text: censorText(V('set-select-size-text')),
       add_to_cart_text: censorText(V('set-add-to-cart-text')),
       wa_order_btn_text: censorText(V('set-wa-order-btn')),
       wa_float_text: censorText(V('set-wa-float')),
       wa_order_text: censorText(V('set-wa-msg')),
       show_wa_order: C('set-show-wa'),
-
       checkout_title: censorText(V('set-checkout-title')),
       name_label: censorText(V('set-lbl-name')),
       phone_label: censorText(V('set-lbl-phone')),
@@ -1397,7 +1417,6 @@ async function saveSettings(e){
       checkout_submitting_text: censorText(V('set-co-submitting')),
       order_success_text: censorText(V('set-order-success')),
       order_error_prefix: censorText(V('set-order-error')),
-
       shipping_cairo: Number(V('set-ship-cairo')) || 0,
       shipping_delta: Number(V('set-ship-delta')) || 0,
       shipping_upper: Number(V('set-ship-upper')) || 0,
@@ -1406,7 +1425,6 @@ async function saveSettings(e){
       address_placeholder_text: censorText(V('set-address-ph')),
       shipping_label_text: censorText(V('set-ship-label')),
       free_shipping_text: censorText(V('set-free-ship-text')),
-
       footer_brand: censorText(V('set-footer-brand')),
       footer_contact_title: censorText(V('set-footer-contact-title')),
       footer_text: censorText(V('set-footer')),
@@ -1450,7 +1468,6 @@ async function deleteAllData(event){
   finally{ btn.innerHTML='<i class="fa-solid fa-trash mr-2"></i> مسح كل البيانات'; btn.disabled=false; }
 }
 
-/* ===== Realtime ===== */
 supabaseClient.channel('admin-updates')
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>{
     if(!isFirstLoad){
