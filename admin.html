@@ -64,11 +64,22 @@
       </div>
       <button aria-label="إغلاق" onclick="closeSidebarOnMobile()" class="md:hidden text-gray-400 hover:text-white text-2xl">×</button>
     </div>
+
     <div class="px-4 py-2 bg-gray-900 border-b border-gray-800">
       <button id="enable-sound-btn" onclick="enableSound()" class="w-full bg-brandGold text-black font-bold py-2 text-xs rounded hover:bg-yellow-600 transition flex items-center justify-center">
         <i class="fa-solid fa-volume-high mr-2"></i> تفعيل صوت الإشعارات
       </button>
     </div>
+
+    <!-- زر الصيانة -->
+    <div class="px-4 py-2 bg-gray-900 border-b border-gray-800">
+      <button id="maintenance-toggle-btn" onclick="toggleMaintenanceMode()"
+              class="w-full font-bold py-2 text-xs rounded transition flex items-center justify-center bg-green-600 text-white hover:bg-green-700">
+        <i class="fa-solid fa-store mr-2"></i>
+        <span id="maintenance-toggle-text">المتجر يعمل — اضغط للإيقاف</span>
+      </button>
+    </div>
+
     <nav class="flex-1 py-6 md:py-8 space-y-1 overflow-y-auto px-4">
       <button onclick="switchView('overview', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg"><i class="fa-solid fa-chart-pie w-6 mr-3"></i> نظرة عامة</button>
       <button onclick="switchView('orders', this); closeSidebarOnMobile();" class="nav-btn w-full flex items-center justify-between px-6 py-4 text-gray-400 hover:bg-gray-900 hover:text-white transition-all rounded-lg">
@@ -206,7 +217,7 @@
         <div class="bg-white p-4 md:p-8 border border-gray-200 shadow-sm max-w-5xl mx-auto rounded-lg">
           <form id="settings-form" onsubmit="saveSettings(event)" class="space-y-8 md:space-y-10">
 
-            <!-- 1 الهوية واللوجو -->
+            <!-- 1 الهوية واللوجو والصيانة -->
             <div class="bg-amber-50/50 border border-amber-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-amber-200 pb-2 mb-4 text-amber-900">الهوية والعملة واللوجو</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -214,12 +225,22 @@
                 <div><label class="block text-xs font-bold mb-1">عنوان الصفحة (Title)</label><input type="text" id="set-page-title" class="w-full border p-2 text-sm bg-white outline-none rounded"></div>
                 <div><label class="block text-xs font-bold mb-1">رمز العملة</label><input type="text" id="set-currency" class="w-full border p-2 text-sm bg-white outline-none rounded"></div>
                 <div><label class="block text-xs font-bold mb-1">سنة الفوتر</label><input type="text" id="set-footer-year" class="w-full border p-2 text-sm bg-white outline-none rounded"></div>
+
                 <div class="sm:col-span-2 bg-white p-4 border border-amber-200 mt-2 rounded">
                   <label class="block text-xs font-bold mb-2">شعار الموقع (اللوجو)</label>
                   <div class="flex flex-col md:flex-row items-start md:items-center gap-4">
                     <input type="file" id="set-logo-file" accept="image/*" class="w-full text-xs md:text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800 transition rounded">
                     <input type="hidden" id="set-logo-url">
                     <img id="current-logo-preview" src="" class="h-12 object-contain hidden bg-white border p-1 rounded">
+                  </div>
+                </div>
+
+                <div class="sm:col-span-2 bg-red-50 border border-red-200 p-4 mt-2 rounded">
+                  <h4 class="font-bold text-xs text-red-900 mb-3 border-b border-red-200 pb-2">نصوص صفحة الصيانة</h4>
+                  <p class="text-[11px] text-red-800 mb-3">زر تشغيل/إيقاف الصيانة موجود أعلى القائمة الجانبية.</p>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div><label class="block text-xs font-bold mb-1 text-red-900">عنوان صفحة الصيانة</label><input type="text" id="set-maint-title" class="w-full border border-red-300 p-2 text-sm bg-white outline-none rounded"></div>
+                    <div><label class="block text-xs font-bold mb-1 text-red-900">رسالة الصيانة</label><input type="text" id="set-maint-msg" class="w-full border border-red-300 p-2 text-sm bg-white outline-none rounded"></div>
                   </div>
                 </div>
               </div>
@@ -454,6 +475,7 @@
           </div>
         </div>
       </div>
+
     </div>
   </main>
 </div>
@@ -544,16 +566,18 @@ function normalizeWhatsAppNumber(value){
   if(!/^[1-9]\d{7,14}$/.test(number)) return '';
   return number;
 }
+
 const SUPABASE_URL = 'https://icmvrjmkcyjuoxekvvfw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_M05JYZ9LKlIfeDjuCJqzxQ_Ay6EbRKj';
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let salesChartInstance = null, allOrders = [], currentOrderId = null, allProductsList = [];
 let currentLogoUrl = '';
+let settingsMaintenanceMode = false;
 let newOrdersCount = 0, isFirstLoad = true, audioCtx, originalTitle = document.title, flashInterval;
 let _prodImages = [];
 
-/* ============ Media Processor (inline) ============ */
+/* ===== Media Processor ===== */
 window.SELECTMedia = {
   async processImage(file, opts = {}) {
     const { aspect = null, maxWidth = 1800, quality = 0.92, maxSizeMB = 1.2 } = opts;
@@ -595,7 +619,7 @@ window.SELECTMedia = {
 const badWords = ['كسم','خرا','زبالة','حيوان','غبي','عبيط','كلب','عرص','شرموط','قحب','خول','لبوة','طيز','كس','نيك','متناك','شرموطة','fuck','shit','bitch','asshole','pussy'];
 function censorText(text){ if(!text) return ''; let clean=text; badWords.forEach(w=>{ clean=clean.replace(new RegExp(w,'gi'),'***'); }); return clean; }
 
-/* Sound & notifications */
+/* ===== Sound & Notifications ===== */
 async function enableSound(){
   try{
     const AudioContextType = window.AudioContext || window.webkitAudioContext;
@@ -627,14 +651,11 @@ function playNotificationSound(){
   }catch(_){}
 }
 function showAdminToast(msg){ const toast=document.getElementById('admin-toast'); toast.innerText=msg; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),5000); }
-function startFlashingTitle(){
-  if(flashInterval) return; let orig=true;
-  flashInterval=setInterval(()=>{ document.title = orig?'🔔 طلب جديد!':originalTitle; orig=!orig; },1000);
-}
+function startFlashingTitle(){ if(flashInterval) return; let orig=true; flashInterval=setInterval(()=>{ document.title = orig?'🔔 طلب جديد!':originalTitle; orig=!orig; },1000); }
 function stopFlashingTitle(){ clearInterval(flashInterval); flashInterval=null; document.title=originalTitle; }
 window.addEventListener('focus', ()=>stopFlashingTitle());
 
-/* Sidebar */
+/* ===== Sidebar ===== */
 function setSidebarOpen(open){
   const sidebar=document.getElementById('admin-sidebar');
   sidebar.classList.toggle('translate-x-full',!open);
@@ -649,7 +670,7 @@ window.addEventListener('resize', ()=>setSidebarOpen(false));
 window.addEventListener('keydown', e=>{ if(e.key==='Escape') closeSidebarOnMobile(); });
 setSidebarOpen(false);
 
-/* Auth */
+/* ===== Auth ===== */
 document.getElementById('login-form').addEventListener('submit', async e=>{
   e.preventDefault();
   const { error } = await supabaseClient.auth.signInWithPassword({ email:document.getElementById('email').value, password:document.getElementById('password').value });
@@ -695,12 +716,13 @@ async function loadData(){
   try{ await loadSettings(); }catch(_){}
 }
 
-/* Stats */
+/* ===== Stats ===== */
 async function loadStatsAndCharts(){
   const { data: orders } = await supabaseClient.from('orders').select('*').neq('status','cancelled');
   const { count: visitCount } = await supabaseClient.from('visits').select('*',{count:'exact',head:true});
   const { data: products } = await supabaseClient.from('products').select('*');
   allProductsList = products || [];
+
   let totalRev=0, productSales={};
   orders?.forEach(o=>{
     totalRev += Number(o.total_price);
@@ -730,7 +752,7 @@ async function loadStatsAndCharts(){
   }
 }
 
-/* Orders */
+/* ===== Orders ===== */
 async function loadOrders(){
   const { data: orders, error } = await supabaseClient.from('orders').select('*').order('created_at',{ascending:false});
   if(error){ document.getElementById('orders-list').innerHTML=`<tr><td colspan="9" class="text-center p-4 text-red-500 font-bold">حدث خطأ: ${error.message}</td></tr>`; return; }
@@ -800,7 +822,7 @@ function exportOrdersToCSV(){
   const link=document.createElement('a'); link.href=URL.createObjectURL(blob); link.download=`orders_${Date.now()}.csv`; link.click();
 }
 
-/* Products */
+/* ===== Products ===== */
 async function loadProducts(){
   const { data: products } = await supabaseClient.from('products').select('*');
   allProductsList = products || [];
@@ -808,10 +830,12 @@ async function loadProducts(){
   if(!products || !products.length){ list.innerHTML='<p class="text-gray-500">لا يوجد منتجات.</p>'; return; }
   products.forEach(p=>{
     const stockBadge = p.stock<=0 ? '<span class="text-red-500 font-bold text-[10px] bg-red-50 px-2 py-1 block w-fit mt-1 rounded">نفذت</span>' : `<span class="text-green-600 font-bold text-[10px] bg-green-50 px-2 py-1 block w-fit mt-1 rounded">متوفر: ${p.stock}</span>`;
-    const imgsCount = Array.isArray(p.images) ? p.images.length : (p.image_url?1:0);
+    const imgs = Array.isArray(p.images) ? p.images : [];
+    const cover = p.image_url || (imgs.length ? imgs[0] : '');
+    const imgsCount = imgs.length || (p.image_url?1:0);
     list.innerHTML += `<div class="bg-white border border-gray-200 shadow-sm flex flex-col rounded-lg overflow-hidden">
       <div class="h-44 bg-gray-100 relative flex items-center justify-center">
-        ${p.image_url?`<img src="${p.image_url}" class="w-full h-full object-contain p-1">`:`<span class="text-gray-400 text-xs">لا صورة</span>`}
+        ${cover?`<img src="${cover}" class="w-full h-full object-contain p-1">`:`<span class="text-gray-400 text-xs">لا صورة</span>`}
         <span class="absolute top-2 right-2 bg-black text-white text-[10px] font-bold px-2 py-1 rounded">${censorText(p.brand)}</span>
         ${imgsCount>1?`<span class="absolute top-2 left-2 bg-white/90 text-black text-[10px] font-bold px-2 py-1 rounded border">${imgsCount} صور</span>`:''}
       </div>
@@ -891,7 +915,8 @@ function editProduct(id){
   document.getElementById('prod-variants').value = p.variants ? JSON.stringify(p.variants) : '';
   document.getElementById('prod-video-url').value = p.video_url || '';
   document.getElementById('prod-video-file').value='';
-  _prodImages = Array.isArray(p.images) && p.images.length ? [...p.images] : (p.image_url?[p.image_url]:[]);
+  const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image_url ? [p.image_url] : []);
+  _prodImages = [...imgs];
   renderProdImages();
   document.getElementById('product-modal').classList.remove('hidden');
   document.getElementById('product-modal').classList.add('flex');
@@ -909,7 +934,6 @@ async function saveProduct(e){
     const price=Number(document.getElementById('prod-price').value);
     const stock=Number(document.getElementById('prod-stock').value);
     if(!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0) throw new Error('السعر والمخزون لازم أرقام صحيحة غير سالبة');
-    if(!_prodImages.length) throw new Error('أضف صورة واحدة على الأقل للمنتج');
 
     let videoUrl = document.getElementById('prod-video-url').value.trim() || null;
     const videoFile = document.getElementById('prod-video-file');
@@ -924,12 +948,14 @@ async function saveProduct(e){
       videoUrl = vPub.publicUrl;
     }
 
+    if(!_prodImages.length && !videoUrl) throw new Error('أضف صورة واحدة على الأقل أو فيديو للمنتج');
+
     const data={
       name: censorText(document.getElementById('prod-name').value),
       brand: censorText(document.getElementById('prod-brand').value),
       category: document.getElementById('prod-category').value,
       price, size: document.getElementById('prod-size').value,
-      image_url: _prodImages[0],
+      image_url: _prodImages[0] || '',
       images: _prodImages,
       notes: censorText(document.getElementById('prod-notes').value),
       stock, variants: variantsJson,
@@ -946,7 +972,7 @@ async function saveProduct(e){
 }
 async function deleteProduct(id){ if(confirm('حذف المنتج؟')){ await checkedQuery(supabaseClient.from('products').delete().eq('id',id)); loadProducts(); loadStatsAndCharts(); } }
 
-/* Bundles */
+/* ===== Bundles ===== */
 async function loadBundles(){
   const { data } = await supabaseClient.from('bundles').select('*').order('created_at',{ascending:false});
   const list=document.getElementById('bundles-list'); list.innerHTML='';
@@ -984,7 +1010,7 @@ async function saveBundle(e){
 }
 async function deleteBundle(id){ if(confirm('حذف الباقة؟')){ await checkedQuery(supabaseClient.from('bundles').delete().eq('id',id)); loadBundles(); } }
 
-/* Reviews */
+/* ===== Reviews ===== */
 async function loadReviews(){
   const { data } = await supabaseClient.from('reviews').select('*, products(name)').order('created_at',{ascending:false});
   const list=document.getElementById('reviews-list-admin'); list.innerHTML='';
@@ -1008,7 +1034,7 @@ async function loadReviews(){
 async function approveReview(id){ await checkedQuery(supabaseClient.from('reviews').update({status:'approved'}).eq('id',id)); loadReviews(); }
 async function deleteReview(id){ if(confirm('حذف التقييم؟')){ await checkedQuery(supabaseClient.from('reviews').delete().eq('id',id)); loadReviews(); } }
 
-/* Coupons */
+/* ===== Coupons ===== */
 async function loadCoupons(){
   const { data } = await supabaseClient.from('coupons').select('*').order('created_at',{ascending:false});
   const list=document.getElementById('coupons-list'); list.innerHTML='';
@@ -1036,7 +1062,44 @@ async function saveCoupon(e){
 }
 async function deleteCoupon(id){ if(confirm('حذف الكوبون؟')){ await checkedQuery(supabaseClient.from('coupons').delete().eq('id',id)); loadCoupons(); } }
 
-/* Settings */
+/* ===== Maintenance Toggle ===== */
+function updateMaintenanceButton(){
+  const btn = document.getElementById('maintenance-toggle-btn');
+  const txt = document.getElementById('maintenance-toggle-text');
+  if(!btn || !txt) return;
+  const icon = btn.querySelector('i');
+  if(settingsMaintenanceMode){
+    btn.classList.remove('bg-green-600','hover:bg-green-700');
+    btn.classList.add('bg-red-600','hover:bg-red-700');
+    txt.textContent = 'الموقع تحت الصيانة — اضغط للفتح';
+    if(icon) icon.className = 'fa-solid fa-triangle-exclamation mr-2';
+  }else{
+    btn.classList.remove('bg-red-600','hover:bg-red-700');
+    btn.classList.add('bg-green-600','hover:bg-green-700');
+    txt.textContent = 'المتجر يعمل — اضغط للإيقاف';
+    if(icon) icon.className = 'fa-solid fa-store mr-2';
+  }
+}
+async function toggleMaintenanceMode(){
+  const btn = document.getElementById('maintenance-toggle-btn');
+  const txt = document.getElementById('maintenance-toggle-text');
+  const next = !settingsMaintenanceMode;
+  btn.disabled = true;
+  txt.textContent = 'جاري...';
+  try{
+    await checkedQuery(supabaseClient.from('settings').update({ maintenance_mode: next }).eq('id', 1));
+    settingsMaintenanceMode = next;
+    updateMaintenanceButton();
+    showAdminToast(next ? '🔧 تم تشغيل وضع الصيانة — الموقع متوقف الآن' : '✅ تم إعادة فتح المتجر');
+  }catch(err){
+    alert('تعذر تغيير الوضع: ' + err.message);
+    updateMaintenanceButton();
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+/* ===== Settings ===== */
 async function uploadEditorialImage(fileInputId, hiddenUrlId){
   const input=document.getElementById(fileInputId);
   let url=document.getElementById(hiddenUrlId)?.value || '';
@@ -1054,131 +1117,142 @@ async function uploadEditorialImage(fileInputId, hiddenUrlId){
 async function loadSettings(){
   const { data } = await supabaseClient.from('settings').select('*').eq('id',1).single();
   if(!data) return;
-  const val=(id,v)=>{ const el=document.getElementById(id); if(el) el.value = v ?? ''; };
-  const chk=(id,v)=>{ const el=document.getElementById(id); if(el) el.checked = !!v; };
 
-  val('set-name', data.site_name || 'SELECT');
-  val('set-page-title', data.page_title || 'SELECT | The Essence of Luxury');
-  val('set-currency', data.currency || 'ج.م');
-  val('set-footer-year', data.footer_year || '2024');
+  const map = {
+    'set-name': data.site_name || 'SELECT',
+    'set-page-title': data.page_title || 'SELECT | The Essence of Luxury',
+    'set-currency': data.currency || 'ج.م',
+    'set-footer-year': data.footer_year || '2024',
+    'set-maint-title': data.maintenance_title || 'نعتذر عن الإزعاج',
+    'set-maint-msg': data.maintenance_message || 'المتجر تحت الصيانة حالياً، سنعود قريباً إن شاء الله.',
+
+    'set-top-bar': data.top_bar_text || '',
+    'set-nav-home': data.nav_home || 'Home',
+    'set-nav-winter': data.nav_winter || 'Winter Fragrances',
+    'set-nav-summer': data.nav_summer || 'Summer Fragrances',
+    'set-nav-forher': data.nav_forher || 'For Her Fragrances',
+    'set-nav-all': data.nav_all || 'All Products',
+    'set-mnav-all': data.nav_mobile_all || 'All Products',
+    'set-mnav-winter': data.nav_mobile_winter || 'Winter',
+    'set-mnav-summer': data.nav_mobile_summer || 'Summer',
+    'set-mnav-forher': data.nav_mobile_forher || 'For Her',
+
+    'set-search': data.search_placeholder || 'ابحث عن عطر أو ماركة...',
+    'set-cat-all': data.cat_all || 'الكل',
+    'set-cat-men': data.cat_men || 'رجالي',
+    'set-cat-women': data.cat_women || 'نسائي',
+    'set-cat-unisex': data.cat_unisex || 'للجنسين',
+    'set-filter-all': data.filter_all || 'السعر: الكل',
+    'set-filter-low': data.filter_low || 'أقل من 500 ج.م',
+    'set-filter-mid': data.filter_mid || '500 - 1000 ج.م',
+    'set-filter-high': data.filter_high || 'أكثر من 1000 ج.م',
+
+    'set-c1-title': data.card1_title || 'WINTER FRAGRANCES',
+    'set-c1-sub': data.card1_subtitle || 'عطور شتوية دافئة',
+    'set-c1-video': data.card1_video || '',
+    'set-c1-img': data.card1_image || '',
+    'set-c2-title': data.card2_title || 'SUMMER FRAGRANCES',
+    'set-c2-sub': data.card2_subtitle || 'انتعاش الصيف',
+    'set-c2-video': data.card2_video || '',
+    'set-c2-img': data.card2_image || '',
+    'set-c3-title': data.card3_title || 'FOR HER FRAGRANCES',
+    'set-c3-sub': data.card3_subtitle || 'توقيع أنثوي راقٍ',
+    'set-c3-video': data.card3_video || '',
+    'set-c3-img': data.card3_image || '',
+
+    'set-intro-video-url': data.intro_video_url || '',
+    'set-intro-video-duration': data.intro_video_duration ?? 5,
+
+    'set-products-kicker': data.products_kicker || 'Our Collection',
+    'set-sec-products': data.section_products_title || 'مجموعتنا الحصرية',
+    'set-no-products-text': data.no_products_text || 'لا توجد منتجات مطابقة.',
+    'set-sold-out-text': data.sold_out_text || 'Sold Out',
+    'set-sold-out-btn': data.sold_out_btn_text || 'نفذت',
+    'set-add-btn': data.add_btn_text || 'أضف',
+
+    'set-bundles-kicker': data.bundles_kicker || 'Exclusive Sets',
+    'set-bundles-title': data.bundles_title || 'عروض لا تُقاوم',
+    'set-bundles-items': data.bundles_items_label || 'تحتوي على {count} قطع',
+
+    'set-reviews-kicker': data.reviews_kicker || 'Testimonials',
+    'set-sec-reviews': data.section_reviews_title || 'آراء عملائنا',
+    'set-no-reviews-text': data.no_reviews_text || 'كن أول من يشاركنا رأيه!',
+
+    'set-cart-title': data.cart_title || 'حقيبة التسوق',
+    'set-cart-empty-text': data.cart_empty_text || 'حقيبتك فارغة',
+    'set-cart-empty-toast': data.cart_empty_toast || 'الحقيبة فارغة',
+    'set-cart-added-toast': data.cart_added_toast || 'تمت الإضافة إلى الحقيبة',
+    'set-coupon-ph': data.coupon_placeholder || 'كود الخصم',
+    'set-coupon-btn': data.coupon_btn || 'تطبيق',
+    'set-coupon-invalid': data.coupon_invalid_text || 'كود الخصم غير صالح أو منتهي',
+    'set-coupon-applied': data.coupon_applied_prefix || 'تم تطبيق خصم',
+    'set-cart-total': data.cart_total_text || 'الإجمالي:',
+    'set-cart-checkout-btn': data.cart_checkout_btn || 'إتمام الطلب',
+
+    'set-select-size-text': data.select_size_text || 'اختر الحجم:',
+    'set-add-to-cart-text': data.add_to_cart_text || 'أضف للسلة',
+    'set-wa-order-btn': data.wa_order_btn_text || 'اطلب عبر واتساب',
+    'set-wa-float': data.wa_float_text || 'تواصل عبر واتساب',
+    'set-wa-msg': data.wa_order_text || 'أريد طلب هذا المنتج:',
+
+    'set-checkout-title': data.checkout_title || 'بيانات الشحن',
+    'set-lbl-name': data.name_label || 'الاسم بالكامل',
+    'set-lbl-phone': data.phone_label || 'رقم الهاتف',
+    'set-lbl-city': data.city_label || 'المحافظة',
+    'set-lbl-address': data.address_label || 'العنوان بالتفصيل',
+    'set-city-ph': data.city_placeholder_text || 'اختر المحافظة',
+    'set-city-cairo': data.checkout_city_cairo || 'القاهرة / الجيزة / القليوبية',
+    'set-city-delta': data.checkout_city_delta || 'الدلتا والمحافظات الساحلية',
+    'set-city-upper': data.checkout_city_upper || 'الصعيد وسيناء',
+    'set-co-sub-label': data.checkout_subtotal_label || 'المنتجات:',
+    'set-co-disc-label': data.checkout_discount_label || 'الخصم:',
+    'set-co-ship-label': data.checkout_shipping_label || 'الشحن:',
+    'set-co-total-label': data.checkout_total_label || 'الإجمالي النهائي:',
+    'set-confirm-btn': data.confirm_order_btn || 'تأكيد الطلب',
+    'set-co-submitting': data.checkout_submitting_text || 'جاري تأكيد الطلب...',
+    'set-order-success': data.order_success_text || 'تم استلام طلبك بنجاح! سنتواصل معك قريباً.',
+    'set-order-error': data.order_error_prefix || 'تعذر إرسال الطلب:',
+
+    'set-ship-cairo': data.shipping_cairo ?? 60,
+    'set-ship-delta': data.shipping_delta ?? 80,
+    'set-ship-upper': data.shipping_upper ?? 90,
+    'set-free-ship': data.free_shipping_threshold ?? 1500,
+    'set-address-ph': data.address_placeholder_text || 'الحي، الشارع، رقم العمارة...',
+    'set-ship-label': data.shipping_label_text || 'مصاريف الشحن:',
+    'set-free-ship-text': data.free_shipping_text || 'شحن مجاني',
+
+    'set-footer-brand': data.footer_brand || data.site_name || 'SELECT',
+    'set-footer-contact-title': data.footer_contact_title || 'تواصل معنا',
+    'set-footer': data.footer_text || '',
+    'set-footer-full-text': data.footer_full_text || '',
+    'set-whatsapp': normalizeWhatsAppNumber(data.whatsapp_number || ''),
+    'set-facebook': data.facebook_url || '',
+    'set-instagram': data.instagram_url || '',
+    'set-tiktok': data.tiktok_url || '',
+    'set-logo-url': data.logo_url || ''
+  };
+  for (const [id, v] of Object.entries(map)) {
+    const el = document.getElementById(id);
+    if (el) el.value = (v === undefined || v === null) ? '' : v;
+  }
+
+  const chk = (id,v)=>{ const el=document.getElementById(id); if(el) el.checked=!!v; };
+  chk('set-enable-free-shipping', data.enable_free_shipping === true);
+  chk('set-show-wa', data.show_wa_order !== false);
+  chk('set-intro-video-enabled', data.intro_video_enabled !== false);
 
   currentLogoUrl = data.logo_url || '';
-  val('set-logo-url', data.logo_url || '');
   const logoPreview=document.getElementById('current-logo-preview');
   if(logoPreview){ if(data.logo_url){ logoPreview.src=data.logo_url; logoPreview.classList.remove('hidden'); } else logoPreview.classList.add('hidden'); }
 
-  val('set-top-bar', data.top_bar_text || '');
-  val('set-nav-home', data.nav_home || 'Home');
-  val('set-nav-winter', data.nav_winter || 'Winter Fragrances');
-  val('set-nav-summer', data.nav_summer || 'Summer Fragrances');
-  val('set-nav-forher', data.nav_forher || 'For Her Fragrances');
-  val('set-nav-all', data.nav_all || 'All Products');
-  val('set-mnav-all', data.nav_mobile_all || 'All Products');
-  val('set-mnav-winter', data.nav_mobile_winter || 'Winter');
-  val('set-mnav-summer', data.nav_mobile_summer || 'Summer');
-  val('set-mnav-forher', data.nav_mobile_forher || 'For Her');
-
-  val('set-search', data.search_placeholder || 'ابحث عن عطر أو ماركة...');
-  val('set-cat-all', data.cat_all || 'الكل');
-  val('set-cat-men', data.cat_men || 'رجالي');
-  val('set-cat-women', data.cat_women || 'نسائي');
-  val('set-cat-unisex', data.cat_unisex || 'للجنسين');
-  val('set-filter-all', data.filter_all || 'السعر: الكل');
-  val('set-filter-low', data.filter_low || 'أقل من 500 ج.م');
-  val('set-filter-mid', data.filter_mid || '500 - 1000 ج.م');
-  val('set-filter-high', data.filter_high || 'أكثر من 1000 ج.م');
-
-  val('set-c1-title', data.card1_title || 'WINTER FRAGRANCES');
-  val('set-c1-sub', data.card1_subtitle || 'عطور شتوية دافئة');
-  val('set-c1-video', data.card1_video || '');
-  val('set-c1-img', data.card1_image || '');
-  val('set-c2-title', data.card2_title || 'SUMMER FRAGRANCES');
-  val('set-c2-sub', data.card2_subtitle || 'انتعاش الصيف');
-  val('set-c2-video', data.card2_video || '');
-  val('set-c2-img', data.card2_image || '');
-  val('set-c3-title', data.card3_title || 'FOR HER FRAGRANCES');
-  val('set-c3-sub', data.card3_subtitle || 'توقيع أنثوي راقٍ');
-  val('set-c3-video', data.card3_video || '');
-  val('set-c3-img', data.card3_image || '');
-
-  // Intro
-  val('set-intro-video-url', data.intro_video_url || '');
-  val('set-intro-video-duration', data.intro_video_duration ?? 5);
-  chk('set-intro-video-enabled', data.intro_video_enabled !== false);
   const introPrev = document.getElementById('intro-video-preview');
   if(introPrev){
     if(data.intro_video_url){ introPrev.src = data.intro_video_url; introPrev.classList.remove('hidden'); }
     else { introPrev.removeAttribute('src'); introPrev.classList.add('hidden'); }
   }
 
-  val('set-products-kicker', data.products_kicker || 'Our Collection');
-  val('set-sec-products', data.section_products_title || 'مجموعتنا الحصرية');
-  val('set-no-products-text', data.no_products_text || 'لا توجد منتجات مطابقة.');
-  val('set-sold-out-text', data.sold_out_text || 'Sold Out');
-  val('set-sold-out-btn', data.sold_out_btn_text || 'نفذت');
-  val('set-add-btn', data.add_btn_text || 'أضف');
-
-  val('set-bundles-kicker', data.bundles_kicker || 'Exclusive Sets');
-  val('set-bundles-title', data.bundles_title || 'عروض لا تُقاوم');
-  val('set-bundles-items', data.bundles_items_label || 'تحتوي على {count} قطع');
-
-  val('set-reviews-kicker', data.reviews_kicker || 'Testimonials');
-  val('set-sec-reviews', data.section_reviews_title || 'آراء عملائنا');
-  val('set-no-reviews-text', data.no_reviews_text || 'كن أول من يشاركنا رأيه!');
-
-  val('set-cart-title', data.cart_title || 'حقيبة التسوق');
-  val('set-cart-empty-text', data.cart_empty_text || 'حقيبتك فارغة');
-  val('set-cart-empty-toast', data.cart_empty_toast || 'الحقيبة فارغة');
-  val('set-cart-added-toast', data.cart_added_toast || 'تمت الإضافة إلى الحقيبة');
-  val('set-coupon-ph', data.coupon_placeholder || 'كود الخصم');
-  val('set-coupon-btn', data.coupon_btn || 'تطبيق');
-  val('set-coupon-invalid', data.coupon_invalid_text || 'كود الخصم غير صالح أو منتهي');
-  val('set-coupon-applied', data.coupon_applied_prefix || 'تم تطبيق خصم');
-  val('set-cart-total', data.cart_total_text || 'الإجمالي:');
-  val('set-cart-checkout-btn', data.cart_checkout_btn || 'إتمام الطلب');
-
-  val('set-select-size-text', data.select_size_text || 'اختر الحجم:');
-  val('set-add-to-cart-text', data.add_to_cart_text || 'أضف للسلة');
-  val('set-wa-order-btn', data.wa_order_btn_text || 'اطلب عبر واتساب');
-  val('set-wa-float', data.wa_float_text || 'تواصل عبر واتساب');
-  val('set-wa-msg', data.wa_order_text || 'أريد طلب هذا المنتج:');
-  chk('set-show-wa', data.show_wa_order !== false);
-
-  val('set-checkout-title', data.checkout_title || 'بيانات الشحن');
-  val('set-lbl-name', data.name_label || 'الاسم بالكامل');
-  val('set-lbl-phone', data.phone_label || 'رقم الهاتف');
-  val('set-lbl-city', data.city_label || 'المحافظة');
-  val('set-lbl-address', data.address_label || 'العنوان بالتفصيل');
-  val('set-city-ph', data.city_placeholder_text || 'اختر المحافظة');
-  val('set-city-cairo', data.checkout_city_cairo || 'القاهرة / الجيزة / القليوبية');
-  val('set-city-delta', data.checkout_city_delta || 'الدلتا والمحافظات الساحلية');
-  val('set-city-upper', data.checkout_city_upper || 'الصعيد وسيناء');
-  val('set-co-sub-label', data.checkout_subtotal_label || 'المنتجات:');
-  val('set-co-disc-label', data.checkout_discount_label || 'الخصم:');
-  val('set-co-ship-label', data.checkout_shipping_label || 'الشحن:');
-  val('set-co-total-label', data.checkout_total_label || 'الإجمالي النهائي:');
-  val('set-confirm-btn', data.confirm_order_btn || 'تأكيد الطلب');
-  val('set-co-submitting', data.checkout_submitting_text || 'جاري تأكيد الطلب...');
-  val('set-order-success', data.order_success_text || 'تم استلام طلبك بنجاح! سنتواصل معك قريباً.');
-  val('set-order-error', data.order_error_prefix || 'تعذر إرسال الطلب:');
-
-  val('set-ship-cairo', data.shipping_cairo ?? 60);
-  val('set-ship-delta', data.shipping_delta ?? 80);
-  val('set-ship-upper', data.shipping_upper ?? 90);
-  val('set-free-ship', data.free_shipping_threshold ?? 1500);
-  chk('set-enable-free-shipping', data.enable_free_shipping === true);
-  val('set-address-ph', data.address_placeholder_text || 'الحي، الشارع، رقم العمارة...');
-  val('set-ship-label', data.shipping_label_text || 'مصاريف الشحن:');
-  val('set-free-ship-text', data.free_shipping_text || 'شحن مجاني');
-
-  val('set-footer-brand', data.footer_brand || data.site_name || 'SELECT');
-  val('set-footer-contact-title', data.footer_contact_title || 'تواصل معنا');
-  val('set-footer', data.footer_text || '');
-  val('set-footer-full-text', data.footer_full_text || '');
-  val('set-whatsapp', normalizeWhatsAppNumber(data.whatsapp_number || ''));
-  val('set-facebook', data.facebook_url || '');
-  val('set-instagram', data.instagram_url || '');
-  val('set-tiktok', data.tiktok_url || '');
+  settingsMaintenanceMode = data.maintenance_mode === true;
+  updateMaintenanceButton();
 
   const sidebarLogo=document.getElementById('admin-sidebar-logo');
   const sidebarText=document.getElementById('admin-sidebar-text');
@@ -1198,7 +1272,6 @@ async function saveSettings(e){
     const whatsappNumber=normalizeWhatsAppNumber(whatsappInput?.value || '');
     if(whatsappInput?.value.trim() && !whatsappNumber) throw new Error('اكتب رقم واتساب صحيح بكود الدولة، مثال: 201012345678');
 
-    // logo
     let logoUrl=V('set-logo-url');
     const logoFileInput=document.getElementById('set-logo-file');
     if(logoFileInput && logoFileInput.files.length){
@@ -1210,12 +1283,10 @@ async function saveSettings(e){
       logoUrl=pub.publicUrl;
     }
 
-    // editorial cards
     const card1Image=await uploadEditorialImage('set-c1-file','set-c1-img');
     const card2Image=await uploadEditorialImage('set-c2-file','set-c2-img');
     const card3Image=await uploadEditorialImage('set-c3-file','set-c3-img');
 
-    // intro video
     let introUrl=V('set-intro-video-url').trim();
     const introFile=document.getElementById('set-intro-video-file');
     if(introFile && introFile.files.length){
@@ -1235,6 +1306,8 @@ async function saveSettings(e){
       currency: censorText(V('set-currency')) || 'ج.م',
       footer_year: censorText(V('set-footer-year')),
       logo_url: logoUrl,
+      maintenance_title: censorText(V('set-maint-title')),
+      maintenance_message: censorText(V('set-maint-msg')),
 
       top_bar_text: censorText(V('set-top-bar')),
       nav_home: censorText(V('set-nav-home')),
@@ -1325,10 +1398,10 @@ async function saveSettings(e){
       order_success_text: censorText(V('set-order-success')),
       order_error_prefix: censorText(V('set-order-error')),
 
-      shipping_cairo: parseFloat(V('set-ship-cairo')),
-      shipping_delta: parseFloat(V('set-ship-delta')),
-      shipping_upper: parseFloat(V('set-ship-upper')),
-      free_shipping_threshold: parseFloat(V('set-free-ship')),
+      shipping_cairo: Number(V('set-ship-cairo')) || 0,
+      shipping_delta: Number(V('set-ship-delta')) || 0,
+      shipping_upper: Number(V('set-ship-upper')) || 0,
+      free_shipping_threshold: Number(V('set-free-ship')) || 0,
       enable_free_shipping: C('set-enable-free-shipping'),
       address_placeholder_text: censorText(V('set-address-ph')),
       shipping_label_text: censorText(V('set-ship-label')),
@@ -1377,7 +1450,7 @@ async function deleteAllData(event){
   finally{ btn.innerHTML='<i class="fa-solid fa-trash mr-2"></i> مسح كل البيانات'; btn.disabled=false; }
 }
 
-/* Realtime */
+/* ===== Realtime ===== */
 supabaseClient.channel('admin-updates')
   .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>{
     if(!isFirstLoad){
@@ -1393,9 +1466,14 @@ supabaseClient.channel('admin-updates')
   .on('postgres_changes',{event:'*',schema:'public',table:'reviews'},()=>loadReviews())
   .on('postgres_changes',{event:'*',schema:'public',table:'coupons'},()=>loadCoupons())
   .on('postgres_changes',{event:'*',schema:'public',table:'bundles'},()=>loadBundles())
+  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'settings'},payload=>{
+    if(payload.new && payload.new.id === 1){
+      settingsMaintenanceMode = payload.new.maintenance_mode === true;
+      updateMaintenanceButton();
+    }
+  })
   .subscribe();
 
-/* Guarded actions */
 async function checkedQuery(query){
   const result = await query;
   if(result.error) throw new Error(result.error.message || 'تعذر حفظ التغييرات');
