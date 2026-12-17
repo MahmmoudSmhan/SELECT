@@ -117,7 +117,6 @@
         <p id="admin-push-status" role="status" aria-live="polite" class="text-sm text-gray-600">تنبيهات الخلفية تحتاج إعداد الخادم. التثبيت وحده لا يفعّل الإشعارات.</p>
       </section>
 
-      <!-- Overview -->
       <div id="view-overview" class="view-section active">
         <h2 class="text-2xl font-bold mb-6 md:mb-8">نظرة عامة</h2>
         <div id="stock-alerts" class="mb-6 hidden bg-red-50 border border-red-200 p-4 rounded-lg">
@@ -139,7 +138,6 @@
         </div>
       </div>
 
-      <!-- Orders -->
       <div id="view-orders" class="view-section">
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
           <h2 class="text-2xl font-bold">الطلبات</h2>
@@ -170,13 +168,11 @@
         </div>
       </div>
 
-      <!-- Products -->
       <div id="view-products" class="view-section">
         <div class="flex justify-between items-center mb-6 md:mb-8"><h2 class="text-2xl font-bold">المنتجات</h2><button onclick="openProductModal()" class="bg-black text-white px-4 md:px-6 py-2 text-xs md:text-sm font-bold hover:bg-gray-800 transition rounded"><i class="fa-solid fa-plus mr-1 md:mr-2"></i> إضافة</button></div>
         <div id="products-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6"></div>
       </div>
 
-      <!-- Bundles -->
       <div id="view-bundles" class="view-section">
         <h2 class="text-2xl font-bold mb-6 md:mb-8">الباقات والعروض</h2>
         <div class="bg-white p-4 md:p-6 border border-gray-200 shadow-sm mb-6 md:mb-8 rounded-lg">
@@ -192,7 +188,6 @@
         <div id="bundles-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"></div>
       </div>
 
-      <!-- Reviews -->
       <div id="view-reviews" class="view-section">
         <h2 class="text-2xl font-bold mb-6 md:mb-8">التقييمات</h2>
         <div class="flex gap-2 mb-5 flex-wrap">
@@ -203,7 +198,6 @@
         <div id="reviews-list-admin" class="space-y-4"></div>
       </div>
 
-      <!-- Coupons -->
       <div id="view-coupons" class="view-section">
         <h2 class="text-2xl font-bold mb-6 md:mb-8">الكوبونات</h2>
         <div class="bg-white p-4 md:p-6 border border-gray-200 shadow-sm mb-6 md:mb-8 rounded-lg">
@@ -217,7 +211,6 @@
         <div id="coupons-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
 
-      <!-- Settings -->
       <div id="view-settings" class="view-section">
         <h2 class="text-2xl font-bold mb-6 md:mb-8">الإعدادات</h2>
         <div class="bg-white p-4 md:p-8 border border-gray-200 shadow-sm max-w-5xl mx-auto rounded-lg">
@@ -287,7 +280,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input type="text" id="set-c1-title" placeholder="WINTER FRAGRANCES" class="border p-2 text-xs rounded">
                   <input type="text" id="set-c1-sub" placeholder="عطور شتوية دافئة" class="border p-2 text-xs rounded">
-                  <input type="url" id="set-c1-video" placeholder="رابط فيديو MP4" dir="ltr" class="border p-2 text-xs rounded text-left">
+                  <div class="flex gap-1">
+                    <input type="text" id="set-c1-video" placeholder="رابط فيديو (يوتيوب/MP4)" dir="ltr" class="flex-1 border p-2 text-xs rounded text-left">
+                    <button type="button" onclick="document.getElementById('set-c1-video').value=''" class="bg-red-50 text-red-600 px-2 text-xs rounded" title="حذف الفيديو">×</button>
+                  </div>
                 </div>
                 <input type="file" id="set-c1-file" accept="image/*" class="text-xs">
                 <input type="hidden" id="set-c1-img">
@@ -297,7 +293,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input type="text" id="set-c2-title" placeholder="SUMMER FRAGRANCES" class="border p-2 text-xs rounded">
                   <input type="text" id="set-c2-sub" placeholder="انتعاش الصيف" class="border p-2 text-xs rounded">
-                  <input type="url" id="set-c2-video" placeholder="رابط فيديو MP4" dir="ltr" class="border p-2 text-xs rounded text-left">
+                  <div class="flex gap-1">
+                    <input type="text" id="set-c2-video" placeholder="رابط فيديو (يوتيوب/MP4)" dir="ltr" class="flex-1 border p-2 text-xs rounded text-left">
+                    <button type="button" onclick="document.getElementById('set-c2-video').value=''" class="bg-red-50 text-red-600 px-2 text-xs rounded" title="حذف الفيديو">×</button>
+                  </div>
                 </div>
                 <input type="file" id="set-c2-file" accept="image/*" class="text-xs">
                 <input type="hidden" id="set-c2-img">
@@ -307,7 +306,10 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input type="text" id="set-c3-title" placeholder="FOR HER FRAGRANCES" class="border p-2 text-xs rounded">
                   <input type="text" id="set-c3-sub" placeholder="توقيع أنثوي راقٍ" class="border p-2 text-xs rounded">
-                  <input type="url" id="set-c3-video" placeholder="رابط فيديو MP4" dir="ltr" class="border p-2 text-xs rounded text-left">
+                  <div class="flex gap-1">
+                    <input type="text" id="set-c3-video" placeholder="رابط فيديو (يوتيوب/MP4)" dir="ltr" class="flex-1 border p-2 text-xs rounded text-left">
+                    <button type="button" onclick="document.getElementById('set-c3-video').value=''" class="bg-red-50 text-red-600 px-2 text-xs rounded" title="حذف الفيديو">×</button>
+                  </div>
                 </div>
                 <input type="file" id="set-c3-file" accept="image/*" class="text-xs">
                 <input type="hidden" id="set-c3-img">
@@ -316,15 +318,18 @@
 
             <div class="bg-indigo-50 border border-indigo-200 p-4 md:p-6 rounded-lg">
               <h3 class="font-bold text-sm border-b border-indigo-200 pb-2 mb-4 text-indigo-900">فيديو الافتتاح (Intro)</h3>
-              <p class="text-[11px] text-gray-600 mb-3">فيديو قصير يظهر أول ما العميل يفتح الموقع (5 ثواني افتراضيًا أو لما الفيديو يخلص). لو مش مضاف، الموقع يفتح عادي.</p>
+              <p class="text-[11px] text-gray-600 mb-3">فيديو قصير يظهر أول ما العميل يفتح الموقع. يقبل يوتيوب/فيميو/Google Drive/MP4. لو مش مضاف، الموقع يفتح عادي.</p>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="sm:col-span-2">
                   <label class="block text-xs font-bold mb-1 text-indigo-900">رفع فيديو (MP4 / WebM)</label>
                   <input type="file" id="set-intro-video-file" accept="video/mp4,video/webm" class="w-full text-xs file:mr-4 file:py-2 file:px-4 file:border-0 file:text-xs file:font-bold file:bg-black file:text-white rounded">
                 </div>
                 <div class="sm:col-span-2">
-                  <label class="block text-xs font-bold mb-1 text-indigo-900">أو رابط فيديو مباشر</label>
-                  <input type="url" id="set-intro-video-url" dir="ltr" placeholder="https://.../intro.mp4" class="w-full border p-2 text-xs bg-white outline-none rounded text-left">
+                  <label class="block text-xs font-bold mb-1 text-indigo-900">أو رابط فيديو (يوتيوب / فيميو / درايف / MP4)</label>
+                  <div class="flex gap-2">
+                    <input type="text" id="set-intro-video-url" dir="ltr" placeholder="https://youtu.be/... أو https://.../intro.mp4" class="flex-1 border p-2 text-xs bg-white outline-none rounded text-left">
+                    <button type="button" onclick="clearIntroVideo()" class="bg-red-50 text-red-600 px-3 py-2 text-xs font-bold rounded">حذف الفيديو</button>
+                  </div>
                 </div>
                 <div>
                   <label class="block text-xs font-bold mb-1 text-indigo-900">مدة العرض (ثواني)</label>
@@ -335,7 +340,7 @@
                   <label for="set-intro-video-enabled" class="text-sm font-bold text-indigo-900">تفعيل فيديو الافتتاح</label>
                 </div>
                 <div class="sm:col-span-2">
-                  <video id="intro-video-preview" class="hidden w-full max-w-sm rounded border bg-black" controls muted></video>
+                  <div id="intro-video-preview" class="hidden w-full max-w-sm rounded border bg-black overflow-hidden" style="aspect-ratio:16/9"></div>
                 </div>
               </div>
             </div>
@@ -494,15 +499,22 @@
           <div><label class="block text-xs font-bold mb-1">السعر الأساسي</label><input type="number" id="prod-price" required class="w-full border p-2 text-sm bg-gray-50 outline-none rounded"></div>
           <div><label class="block text-xs font-bold mb-1">المخزون</label><input type="number" id="prod-stock" required class="w-full border p-2 text-sm bg-gray-50 outline-none rounded"></div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">الأحجام والأسعار (اختياري)</label>
-          <textarea id="prod-variants" class="w-full border p-2 text-sm bg-gray-50 outline-none rounded" rows="2" placeholder='[{"size":"50ml","price":500},{"size":"100ml","price":800}]'></textarea>
-          <p class="text-[10px] text-gray-500 mt-1">JSON.</p>
+
+        <div class="bg-gray-50 border border-gray-200 p-4 rounded space-y-3">
+          <div class="flex justify-between items-center">
+            <label class="block text-xs font-bold">الأحجام والأسعار (اختياري)</label>
+            <button type="button" onclick="addVariantRow()" class="bg-black text-white px-3 py-1.5 text-xs font-bold rounded">
+              <i class="fa-solid fa-plus mr-1"></i> إضافة حجم
+            </button>
+          </div>
+          <div id="prod-variants-list" class="space-y-2"></div>
         </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div><label class="block text-xs font-bold mb-1">الحجم الافتراضي</label><input type="text" id="prod-size" required class="w-full border p-2 text-sm bg-gray-50 outline-none rounded"></div>
           <div><label class="block text-xs font-bold mb-1">الهرم العطري</label><input type="text" id="prod-notes" required class="w-full border p-2 text-sm bg-gray-50 outline-none rounded"></div>
         </div>
+
         <div class="bg-gray-50 border border-dashed border-gray-300 p-4 rounded">
           <label class="block text-xs font-bold text-gray-700 mb-2">صور المنتج (يمكن إضافة أكثر من صورة)</label>
           <input type="file" id="prod-images-file" accept="image/*" multiple class="w-full text-xs text-gray-600">
@@ -513,11 +525,17 @@
             <button type="button" onclick="addProductImageUrl()" class="bg-black text-white px-3 py-2 text-xs font-bold rounded">إضافة</button>
           </div>
         </div>
-        <div class="bg-gray-50 border border-dashed border-gray-300 p-4 rounded">
-          <label class="block text-xs font-bold text-gray-700 mb-2">فيديو المنتج (اختياري)</label>
+
+        <div class="bg-gray-50 border border-dashed border-gray-300 p-4 rounded space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="block text-xs font-bold text-gray-700">فيديو المنتج (اختياري)</label>
+            <button type="button" onclick="clearProductVideo()" class="bg-red-50 text-red-600 px-3 py-1.5 text-xs font-bold rounded">حذف الفيديو</button>
+          </div>
           <input type="file" id="prod-video-file" accept="video/mp4,video/webm" class="w-full text-xs text-gray-600">
-          <input type="url" id="prod-video-url" placeholder="أو رابط فيديو MP4" dir="ltr" class="w-full border p-2 text-xs bg-white outline-none rounded text-left mt-2">
+          <input type="text" id="prod-video-url" placeholder="أو رابط فيديو (يوتيوب / فيميو / درايف / MP4)" dir="ltr" class="w-full border p-2 text-xs bg-white outline-none rounded text-left mt-2" oninput="updateProductVideoPreview()">
+          <div id="prod-video-preview" class="hidden w-full max-w-xs rounded border bg-black overflow-hidden mt-2" style="aspect-ratio:16/9"></div>
         </div>
+
         <button type="submit" id="save-prod-btn" class="w-full bg-black text-white font-bold py-3 mt-2 text-sm hover:bg-gray-800 transition rounded">حفظ</button>
       </form>
     </div>
@@ -564,8 +582,86 @@ let currentLogoUrl = '';
 let settingsMaintenanceMode = false;
 let newOrdersCount = 0, isFirstLoad = true, audioCtx, originalTitle = document.title, flashInterval;
 let _prodImages = [];
+let _prodVariants = [];
 let currentReviewFilter = 'pending';
 let allReviewsCache = [];
+
+function videoHtml(url, opts = {}) {
+  const { autoplay = false, muted = true, loop = false, controls = true, cls = 'w-full h-full object-cover', poster = '' } = opts;
+  if (!url) return '';
+  const u = String(url).trim();
+  if (!u) return '';
+
+  const yt = u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  if (yt) {
+    const id = yt[1];
+    const q = new URLSearchParams({
+      autoplay: autoplay ? '1' : '0',
+      mute: muted ? '1' : '0',
+      loop: loop ? '1' : '0',
+      playlist: id,
+      playsinline: '1',
+      rel: '0',
+      controls: controls ? '1' : '0'
+    });
+    return `<iframe src="https://www.youtube.com/embed/${id}?${q}" class="${cls}" frameborder="0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  }
+  const vm = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vm) {
+    const q = new URLSearchParams({
+      autoplay: autoplay ? '1' : '0',
+      mute: muted ? '1' : '0',
+      loop: loop ? '1' : '0',
+      playsinline: '1',
+      controls: controls ? '1' : '0'
+    });
+    return `<iframe src="https://player.vimeo.com/video/${vm[1]}?${q}" class="${cls}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  }
+  const gd = u.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+  if (gd) return `<iframe src="https://drive.google.com/file/d/${gd[1]}/preview" class="${cls}" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+
+  return `<video src="${u.replace(/"/g,'&quot;')}" ${autoplay?'autoplay':''} ${muted?'muted':''} ${loop?'loop':''} ${controls?'controls':''} playsinline class="${cls}"></video>`;
+}
+
+/* ===== Variants (UI rows) ===== */
+function normalizeVariants(raw){
+  if(Array.isArray(raw)) return raw.map(v=>({size:String(v?.size||'').trim(), price:Number(v?.price)||0})).filter(v=>v.size);
+  if(typeof raw === 'string' && raw.trim()){
+    try{ return normalizeVariants(JSON.parse(raw)); }catch(_){ return []; }
+  }
+  return [];
+}
+function renderVariantRows(){
+  const box = document.getElementById('prod-variants-list');
+  if(!box) return;
+  if(!_prodVariants.length){
+    box.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-2">لا توجد أحجام مضافة — اضغط "إضافة حجم"</p>`;
+    return;
+  }
+  box.innerHTML = _prodVariants.map((v,i)=>`
+    <div class="flex gap-2 items-center">
+      <input type="text" value="${String(v.size||'').replace(/"/g,'&quot;')}" oninput="updateVariantRow(${i},'size',this.value)" placeholder="الحجم (مثال: 50ml)" class="flex-1 border p-2 text-xs bg-white outline-none rounded">
+      <input type="number" value="${v.price ?? ''}" oninput="updateVariantRow(${i},'price',this.value)" placeholder="السعر" class="w-28 border p-2 text-xs bg-white outline-none rounded">
+      <button type="button" onclick="removeVariantRow(${i})" class="w-8 h-8 bg-red-50 text-red-600 rounded flex items-center justify-center text-xs"><i class="fa-solid fa-trash"></i></button>
+    </div>
+  `).join('');
+}
+function addVariantRow(){ _prodVariants.push({ size:'', price:'' }); renderVariantRows(); }
+function removeVariantRow(i){ _prodVariants.splice(i,1); renderVariantRows(); }
+function updateVariantRow(i, key, value){ if(_prodVariants[i]) _prodVariants[i][key] = value; }
+function collectVariantsFromRows(){
+  const out = [];
+  for(const v of _prodVariants){
+    const size = String(v.size||'').trim();
+    const priceRaw = String(v.price??'').trim();
+    if(!size && !priceRaw) continue;
+    if(!size) throw new Error('اكتب الحجم لكل سطر فيه سعر');
+    const price = Number(priceRaw);
+    if(!Number.isFinite(price) || price < 0) throw new Error('اكتب سعر صحيح للحجم: ' + size);
+    out.push({ size, price });
+  }
+  return out;
+}
 
 window.SELECTMedia = {
   async processImage(file, opts = {}) {
@@ -671,6 +767,8 @@ async function checkSession(){
     await loadData();
     if(typeof prepareAdminPush === 'function') prepareAdminPush();
     isFirstLoad = false;
+    startAdminRealtime();
+    startAdminPolling();
   }else{
     document.getElementById('login-screen').classList.remove('hidden');
     document.getElementById('dashboard').classList.add('hidden');
@@ -682,7 +780,10 @@ function switchView(viewId, btnElement){
   document.querySelectorAll('.view-section').forEach(el=>el.classList.remove('active'));
   document.getElementById('view-'+viewId).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(btn=>{ btn.classList.remove('bg-gray-900','text-white'); btn.classList.add('text-gray-400'); });
-  btnElement.classList.add('bg-gray-900','text-white'); btnElement.classList.remove('text-gray-400');
+  if(btnElement){
+    btnElement.classList.add('bg-gray-900','text-white');
+    btnElement.classList.remove('text-gray-400');
+  }
   if(viewId==='orders'){
     newOrdersCount=0;
     const badge=document.getElementById('orders-badge');
@@ -816,6 +917,7 @@ async function loadProducts(){
     const imgs = Array.isArray(p.images) ? p.images : [];
     const cover = p.image_url || (imgs.length ? imgs[0] : '');
     const imgsCount = imgs.length || (p.image_url?1:0);
+    const varsCount = Array.isArray(p.variants) ? p.variants.filter(v=>v&&v.size).length : 0;
     list.innerHTML += `<div class="bg-white border border-gray-200 shadow-sm flex flex-col rounded-lg overflow-hidden">
       <div class="h-44 bg-gray-100 relative flex items-center justify-center">
         ${cover?`<img src="${cover}" class="w-full h-full object-contain p-1">`:`<span class="text-gray-400 text-xs">لا صورة</span>`}
@@ -825,7 +927,7 @@ async function loadProducts(){
       <div class="p-4 flex-1 flex flex-col justify-between">
         <div>
           <h3 class="font-bold text-black text-sm truncate">${censorText(p.name)}</h3>
-          <p class="text-gray-500 font-bold text-xs mt-1">${p.price} ج.م | ${p.size||'100ml'}</p>
+          <p class="text-gray-500 font-bold text-xs mt-1">${p.price} ج.م | ${p.size||'100ml'}${varsCount>1?` · ${varsCount} أحجام`:''}</p>
           ${stockBadge}
         </div>
         <div class="flex justify-end gap-2 mt-4 pt-3 border-t border-gray-100">
@@ -875,14 +977,34 @@ document.getElementById('prod-images-file').addEventListener('change', async fun
   }finally{ this.disabled=false; this.value=''; }
 });
 
+function updateProductVideoPreview(){
+  const url = document.getElementById('prod-video-url').value.trim();
+  const prev = document.getElementById('prod-video-preview');
+  if(!prev) return;
+  if(url){
+    prev.innerHTML = videoHtml(url, { autoplay:false, muted:true, controls:true, cls:'w-full h-full object-contain bg-black' });
+    prev.classList.remove('hidden');
+  }else{
+    prev.innerHTML = '';
+    prev.classList.add('hidden');
+  }
+}
+function clearProductVideo(){
+  document.getElementById('prod-video-url').value = '';
+  document.getElementById('prod-video-file').value = '';
+  updateProductVideoPreview();
+}
+
 function openProductModal(){
   document.getElementById('product-modal').classList.remove('hidden');
   document.getElementById('product-modal').classList.add('flex');
   document.getElementById('product-form').reset();
   document.getElementById('prod-id').value='';
-  document.getElementById('prod-variants').value='';
   document.getElementById('prod-video-url').value='';
-  _prodImages=[]; renderProdImages();
+  _prodImages=[]; _prodVariants=[];
+  renderProdImages();
+  renderVariantRows();
+  updateProductVideoPreview();
 }
 function editProduct(id){
   const p=allProductsList.find(prod=>String(prod.id)===String(id));
@@ -895,12 +1017,14 @@ function editProduct(id){
   document.getElementById('prod-size').value=p.size;
   document.getElementById('prod-notes').value=p.notes;
   document.getElementById('prod-stock').value=p.stock;
-  document.getElementById('prod-variants').value = p.variants ? JSON.stringify(p.variants) : '';
   document.getElementById('prod-video-url').value = p.video_url || '';
   document.getElementById('prod-video-file').value='';
   const imgs = Array.isArray(p.images) && p.images.length ? p.images : (p.image_url ? [p.image_url] : []);
   _prodImages = [...imgs];
+  _prodVariants = normalizeVariants(p.variants);
   renderProdImages();
+  renderVariantRows();
+  updateProductVideoPreview();
   document.getElementById('product-modal').classList.remove('hidden');
   document.getElementById('product-modal').classList.add('flex');
 }
@@ -910,10 +1034,7 @@ async function saveProduct(e){
   const btn=document.getElementById('save-prod-btn'); btn.innerText='جاري...'; btn.disabled=true;
   try{
     const id=document.getElementById('prod-id').value;
-    let variantsStr=document.getElementById('prod-variants').value;
-    let variantsJson=[];
-    if(variantsStr){ try{ variantsJson=JSON.parse(variantsStr); }catch(_){ throw new Error('صيغة الأحجام غير صحيحة (JSON)'); } }
-    if(!Array.isArray(variantsJson) || variantsJson.some(v=>!v||typeof v!=='object'||typeof v.size!=='string'||!v.size.trim()||!Number.isFinite(Number(v.price))||Number(v.price)<0)) throw new Error('الأحجام لازم تكون قائمة فيها size وسعر price صحيح لكل حجم');
+    const variantsJson = collectVariantsFromRows();
     const price=Number(document.getElementById('prod-price').value);
     const stock=Number(document.getElementById('prod-stock').value);
     if(!Number.isFinite(price)||price<0||!Number.isInteger(stock)||stock<0) throw new Error('السعر والمخزون لازم أرقام صحيحة غير سالبة');
@@ -992,7 +1113,6 @@ async function saveBundle(e){
 }
 async function deleteBundle(id){ if(confirm('حذف الباقة؟')){ await checkedQuery(supabaseClient.from('bundles').delete().eq('id',id)); loadBundles(); } }
 
-/* ===== Reviews ===== */
 function setReviewFilter(f){
   currentReviewFilter = f;
   document.querySelectorAll('.rfilter-btn').forEach(b=>{
@@ -1042,7 +1162,7 @@ function renderReviewsList(){
             ${censorText(r.customer_name)}
             <span class="text-xs text-gray-500 font-normal">(على: ${censorText(r.products?.name) || 'محذوف'})</span>
           </p>
-          <p class="text-[#B48A54] text-sm mt-1 leading-none">${stars}</p>
+          <p class="text-[#B48A54] text-sm mt-1 leading-none" dir="ltr">${stars}</p>
           <p class="text-gray-600 text-xs mt-2 leading-relaxed whitespace-pre-line">${censorText(r.comment)}</p>
           <div class="flex items-center gap-2 mt-2">
             <span class="text-[10px] font-bold px-2 py-1 border rounded ${isPending?'border-amber-500 text-amber-700 bg-amber-50':'border-green-300 text-green-700 bg-green-50'}">
@@ -1146,6 +1266,27 @@ async function uploadEditorialImage(fileInputId, hiddenUrlId){
     url = pub.publicUrl;
   }
   return url;
+}
+
+function clearIntroVideo(){
+  const urlEl = document.getElementById('set-intro-video-url');
+  const fileEl = document.getElementById('set-intro-video-file');
+  if(urlEl) urlEl.value = '';
+  if(fileEl) fileEl.value = '';
+  const prev = document.getElementById('intro-video-preview');
+  if(prev){ prev.innerHTML=''; prev.classList.add('hidden'); }
+}
+
+function updateIntroVideoPreviewUI(url){
+  const prev = document.getElementById('intro-video-preview');
+  if(!prev) return;
+  if(url){
+    prev.innerHTML = videoHtml(url, { autoplay:false, muted:true, controls:true, cls:'w-full h-full object-contain bg-black' });
+    prev.classList.remove('hidden');
+  }else{
+    prev.innerHTML = '';
+    prev.classList.add('hidden');
+  }
 }
 
 async function loadSettings(){
@@ -1271,11 +1412,7 @@ async function loadSettings(){
   const logoPreview=document.getElementById('current-logo-preview');
   if(logoPreview){ if(data.logo_url){ logoPreview.src=data.logo_url; logoPreview.classList.remove('hidden'); } else logoPreview.classList.add('hidden'); }
 
-  const introPrev = document.getElementById('intro-video-preview');
-  if(introPrev){
-    if(data.intro_video_url){ introPrev.src = data.intro_video_url; introPrev.classList.remove('hidden'); }
-    else { introPrev.removeAttribute('src'); introPrev.classList.add('hidden'); }
-  }
+  updateIntroVideoPreviewUI(data.intro_video_url || '');
 
   settingsMaintenanceMode = data.maintenance_mode === true;
   updateMaintenanceButton();
@@ -1313,7 +1450,7 @@ async function saveSettings(e){
     const card2Image=await uploadEditorialImage('set-c2-file','set-c2-img');
     const card3Image=await uploadEditorialImage('set-c3-file','set-c3-img');
 
-    let introUrl=V('set-intro-video-url').trim();
+    let introUrl = V('set-intro-video-url').trim();
     const introFile=document.getElementById('set-intro-video-file');
     if(introFile && introFile.files.length){
       const vf=introFile.files[0];
@@ -1356,15 +1493,15 @@ async function saveSettings(e){
       card1_title: censorText(V('set-c1-title')),
       card1_subtitle: censorText(V('set-c1-sub')),
       card1_image: card1Image,
-      card1_video: V('set-c1-video').trim(),
+      card1_video: V('set-c1-video').trim() || null,
       card2_title: censorText(V('set-c2-title')),
       card2_subtitle: censorText(V('set-c2-sub')),
       card2_image: card2Image,
-      card2_video: V('set-c2-video').trim(),
+      card2_video: V('set-c2-video').trim() || null,
       card3_title: censorText(V('set-c3-title')),
       card3_subtitle: censorText(V('set-c3-sub')),
       card3_image: card3Image,
-      card3_video: V('set-c3-video').trim(),
+      card3_video: V('set-c3-video').trim() || null,
       intro_video_url: introUrl || null,
       intro_video_enabled: C('set-intro-video-enabled'),
       intro_video_duration: Math.max(2, parseInt(V('set-intro-video-duration'))||5),
@@ -1468,28 +1605,43 @@ async function deleteAllData(event){
   finally{ btn.innerHTML='<i class="fa-solid fa-trash mr-2"></i> مسح كل البيانات'; btn.disabled=false; }
 }
 
-supabaseClient.channel('admin-updates')
-  .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>{
-    if(!isFirstLoad){
-      newOrdersCount++;
-      const badge=document.getElementById('orders-badge'); badge.innerText=newOrdersCount;
-      badge.classList.remove('hidden'); badge.classList.add('animate-badge');
-      playNotificationSound(); showAdminToast('🔔 لديك طلب جديد!'); startFlashingTitle(); showOrderNotification();
+let adminChannel = null;
+function startAdminRealtime(){
+  if(adminChannel) return;
+  adminChannel = supabaseClient.channel('admin-updates')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},()=>{
+      if(!isFirstLoad){
+        newOrdersCount++;
+        const badge=document.getElementById('orders-badge'); badge.innerText=newOrdersCount;
+        badge.classList.remove('hidden'); badge.classList.add('animate-badge');
+        playNotificationSound(); showAdminToast('🔔 لديك طلب جديد!'); startFlashingTitle(); showOrderNotification();
+      }
+      loadOrders(); loadStatsAndCharts();
+    })
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders'},()=>{ loadOrders(); loadStatsAndCharts(); })
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'orders'},()=>{ loadOrders(); loadStatsAndCharts(); })
+    .on('postgres_changes',{event:'*',schema:'public',table:'reviews'},()=>loadReviews())
+    .on('postgres_changes',{event:'*',schema:'public',table:'coupons'},()=>loadCoupons())
+    .on('postgres_changes',{event:'*',schema:'public',table:'bundles'},()=>loadBundles())
+    .on('postgres_changes',{event:'*',schema:'public',table:'products'},()=>loadProducts())
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'settings'},payload=>{
+      if(payload.new && payload.new.id === 1){
+        settingsMaintenanceMode = payload.new.maintenance_mode === true;
+        updateMaintenanceButton();
+      }
+    })
+    .subscribe();
+}
+
+function startAdminPolling(){
+  setInterval(()=>{
+    if(document.getElementById('login-screen').classList.contains('hidden')){
+      loadOrders();
+      loadStatsAndCharts();
+      loadReviews();
     }
-    loadOrders(); loadStatsAndCharts();
-  })
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders'},()=>{ loadOrders(); loadStatsAndCharts(); })
-  .on('postgres_changes',{event:'DELETE',schema:'public',table:'orders'},()=>{ loadOrders(); loadStatsAndCharts(); })
-  .on('postgres_changes',{event:'*',schema:'public',table:'reviews'},()=>loadReviews())
-  .on('postgres_changes',{event:'*',schema:'public',table:'coupons'},()=>loadCoupons())
-  .on('postgres_changes',{event:'*',schema:'public',table:'bundles'},()=>loadBundles())
-  .on('postgres_changes',{event:'UPDATE',schema:'public',table:'settings'},payload=>{
-    if(payload.new && payload.new.id === 1){
-      settingsMaintenanceMode = payload.new.maintenance_mode === true;
-      updateMaintenanceButton();
-    }
-  })
-  .subscribe();
+  }, 5000);
+}
 
 async function checkedQuery(query){
   const result = await query;
