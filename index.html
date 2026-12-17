@@ -54,11 +54,13 @@
   .qv-thumb.active{border-color:#1C1917;box-shadow:0 0 0 2px rgba(28,25,23,.15);}
   #maintenance-overlay{position:fixed;inset:0;z-index:1000;background:var(--cream);display:none;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transition:opacity .3s ease;}
   #maintenance-overlay.show{display:flex;opacity:1;}
+  #lb-img{user-select:none;-webkit-user-drag:none;}
+  #lb-img.zoomed{transform:scale(2);cursor:zoom-out;}
+  #lb-img:not(.zoomed){cursor:zoom-in;}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- صيانة -->
 <div id="maintenance-overlay" dir="rtl">
   <div class="max-w-md">
     <div class="mb-6 flex justify-center items-center gap-2">
@@ -77,7 +79,6 @@
   </div>
 </div>
 
-<!-- Intro -->
 <div id="intro-overlay">
   <video id="intro-video" muted playsinline preload="auto"></video>
   <button id="intro-skip" type="button">تخطي</button>
@@ -231,6 +232,7 @@
   <div class="modal-box bg-[#F4EFE6] w-full max-w-3xl max-h-[92vh] overflow-y-auto border border-[#DFD6C7] shadow-2xl relative">
     <button onclick="closeQuickView()" class="absolute top-4 left-4 z-10 w-9 h-9 bg-white/90 rounded-full text-xl flex items-center justify-center">&times;</button>
     <div id="quick-content" class="grid grid-cols-1 md:grid-cols-2"></div>
+    <div id="qv-reviews" class="border-t border-[#DFD6C7] p-6 md:p-8"></div>
   </div>
 </div>
 
@@ -266,6 +268,18 @@
 
 <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1C1917] text-[#EAE2D3] px-5 py-3 text-xs font-bold shadow-xl opacity-0 pointer-events-none transition-all z-[80]"></div>
 
+<!-- Lightbox -->
+<div id="lightbox" class="modal-overlay fixed inset-0 z-[95] bg-black/95 flex items-center justify-center">
+  <button onclick="closeLightbox()" class="absolute top-4 left-4 z-10 w-10 h-10 bg-white/10 hover:bg-white/20 text-white rounded-full text-2xl flex items-center justify-center" aria-label="إغلاق">&times;</button>
+  <div id="lb-counter" class="absolute top-5 right-5 text-white/70 text-xs font-bold bg-black/40 px-3 py-1.5 rounded-full"></div>
+  <button id="lb-prev" onclick="lbStep(-1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-full text-2xl flex items-center justify-center">‹</button>
+  <button id="lb-next" onclick="lbStep(1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 bg-white/10 hover:bg-white/20 text-white rounded-full text-2xl flex items-center justify-center">›</button>
+  <div id="lb-holder" class="w-full h-full flex items-center justify-center p-4 md:p-12">
+    <img id="lb-img" src="" alt="" onclick="lbToggleZoom()" class="max-w-full max-h-full object-contain transition-transform duration-300 select-none cursor-zoom-in">
+    <video id="lb-video" src="" controls playsinline class="max-w-full max-h-full hidden"></video>
+  </div>
+</div>
+
 <script>
 const SUPABASE_URL = 'https://icmvrjmkcyjuoxekvvfw.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_M05JYZ9LKlIfeDjuCJqzxQ_Ay6EbRKj';
@@ -275,6 +289,7 @@ let settings = {}, allProducts = [], currentCategory = 'all';
 let cart = JSON.parse(localStorage.getItem('select_cart') || '[]');
 let appliedCoupon = null;
 let qvItems = [], qvIndex = 0;
+let currentReviewRating = 0;
 
 function normalizeWhatsAppNumber(value){
   let number = String(value||'').trim()
@@ -297,6 +312,12 @@ function getImages(p){
   if(typeof arr === 'string'){ try{ arr = JSON.parse(arr); }catch(_){ arr = []; } }
   if(Array.isArray(arr) && arr.length) return arr.filter(Boolean);
   return p.image_url ? [p.image_url] : [];
+}
+
+function escapeHtml(s){
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
 function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.opacity='1'; setTimeout(()=>el.style.opacity='0',2600); }
@@ -380,9 +401,9 @@ function watchMaintenanceRealtime(){
       if((settings.maintenance_mode === true) !== wasMaint){
         applyMaintenanceMode();
         if(settings.maintenance_mode === true){
-          // إخفاء أي مودالات مفتوحة
           document.getElementById('quick-modal').classList.remove('open');
           document.getElementById('checkout-modal').classList.remove('open');
+          document.getElementById('lightbox').classList.remove('open');
           toggleCart(false);
         }
       }
@@ -570,6 +591,7 @@ function renderProducts(){
         <div class="product-media cursor-pointer" onclick="openQuickView(${p.id})">
           ${media}
           ${out ? `<span class="absolute top-3 right-3 bg-[#1C1917] text-white text-[10px] font-bold px-2.5 py-1 z-[2]">${t('sold_out_text','Sold Out')}</span>` : ''}
+          ${imgs.length ? `<button onclick="event.stopPropagation(); openProductLightbox(${p.id})" class="absolute top-3 left-3 z-[3] w-8 h-8 bg-white/90 hover:bg-white text-[#1C1917] rounded-full shadow flex items-center justify-center text-xs transition" aria-label="تكبير الصورة"><i class="fa-solid fa-expand"></i></button>` : ''}
           ${imgs.length>1 ? `<span class="absolute bottom-2 left-2 bg-white/85 text-[#1C1917] text-[10px] font-bold px-2 py-0.5 rounded z-[2]">${imgs.length} صور</span>` : ''}
         </div>
         <div class="p-3.5 md:p-4 flex-1 flex flex-col justify-between">
@@ -603,7 +625,109 @@ function filterByCategory(cat, el){
 function scrollToProducts(cat){ filterByCategory(cat,null); document.getElementById('products')?.scrollIntoView({behavior:'smooth'}); }
 function toggleSearch(){ const bar=document.getElementById('search-bar'); bar.classList.toggle('hidden'); if(!bar.classList.contains('hidden')) document.getElementById('search-input').focus(); }
 
-/* ===== Quick View Gallery ===== */
+/* ===== Lightbox ===== */
+let lbItems = [];
+let lbIndex = 0;
+
+function openLightbox(items, startIndex = 0){
+  if(!items || !items.length) return;
+  lbItems = items;
+  lbIndex = Math.max(0, Math.min(startIndex, items.length - 1));
+  renderLightbox();
+  document.getElementById('lightbox').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('open');
+  const vid = document.getElementById('lb-video');
+  if(vid){ try{ vid.pause(); }catch(_){} vid.removeAttribute('src'); }
+  const img = document.getElementById('lb-img');
+  if(img) img.classList.remove('zoomed');
+  document.body.style.overflow = '';
+}
+
+function lbStep(d){
+  if(!lbItems.length) return;
+  lbIndex = (lbIndex + d + lbItems.length) % lbItems.length;
+  renderLightbox();
+}
+
+function renderLightbox(){
+  const item = lbItems[lbIndex];
+  if(!item) return;
+  const img = document.getElementById('lb-img');
+  const vid = document.getElementById('lb-video');
+  const counter = document.getElementById('lb-counter');
+  const prev = document.getElementById('lb-prev');
+  const next = document.getElementById('lb-next');
+
+  counter.textContent = `${lbIndex + 1} / ${lbItems.length}`;
+  const multi = lbItems.length > 1;
+  prev.style.display = multi ? 'flex' : 'none';
+  next.style.display = multi ? 'flex' : 'none';
+
+  img.classList.remove('zoomed');
+
+  if(item.type === 'video'){
+    img.classList.add('hidden');
+    img.removeAttribute('src');
+    vid.classList.remove('hidden');
+    vid.src = item.src;
+    vid.muted = false;
+    vid.play().catch(()=>{});
+  }else{
+    vid.classList.add('hidden');
+    try{ vid.pause(); }catch(_){}
+    vid.removeAttribute('src');
+    img.classList.remove('hidden');
+    img.src = item.src;
+  }
+}
+
+function lbToggleZoom(){
+  const img = document.getElementById('lb-img');
+  if(!img || img.classList.contains('hidden')) return;
+  img.classList.toggle('zoomed');
+}
+
+function openProductLightbox(productId){
+  const p = allProducts.find(x => Number(x.id) === Number(productId));
+  if(!p) return;
+  const items = getImages(p).map(src => ({ type:'img', src }));
+  if(p.video_url) items.push({ type:'video', src:p.video_url });
+  if(!items.length) return;
+  openLightbox(items, 0);
+}
+
+(function(){
+  const holder = document.getElementById('lb-holder');
+  if(!holder) return;
+  let sx = 0, sy = 0;
+  holder.addEventListener('touchstart', e => {
+    if(e.touches.length !== 1) return;
+    sx = e.touches[0].clientX;
+    sy = e.touches[0].clientY;
+  }, {passive:true});
+  holder.addEventListener('touchend', e => {
+    if(e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)){
+      lbStep(dx < 0 ? 1 : -1);
+    }
+  }, {passive:true});
+})();
+
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lightbox');
+  if(!lb || !lb.classList.contains('open')) return;
+  if(e.key === 'Escape') closeLightbox();
+  else if(e.key === 'ArrowLeft') lbStep(1);
+  else if(e.key === 'ArrowRight') lbStep(-1);
+});
+
+/* ===== Quick View ===== */
 function renderQvMain(){
   const holder = document.getElementById('qv-main');
   if(!holder) return;
@@ -615,7 +739,7 @@ function renderQvMain(){
   if(item.type === 'video'){
     holder.innerHTML = `<video src="${item.src}" controls autoplay muted loop playsinline class="w-full h-full object-contain bg-black"></video>`;
   }else{
-    holder.innerHTML = `<img src="${item.src}" class="w-full h-full object-contain p-2" alt="">`;
+    holder.innerHTML = `<img src="${item.src}" onclick="openLightbox(qvItems, ${qvIndex})" class="w-full h-full object-contain p-2 cursor-zoom-in" alt="">`;
   }
 }
 function qvSet(i){
@@ -693,6 +817,7 @@ function openQuickView(id){
   window._qvPrice = variants[0].price;
   renderQvMain();
   document.getElementById('quick-modal').classList.add('open');
+  loadProductReviews(p.id);
 }
 
 function selectQvVariant(idx,price,size){
@@ -716,6 +841,113 @@ function orderViaWhatsApp(productId){
   const link = `${location.origin}${location.pathname}#product=${p.id}`;
   const msg = `${base}\n${p.name}${size?' - '+size:''} - ${price} ${cur()}\n${link}`;
   window.open(waChatLink(msg), '_blank', 'noopener');
+}
+
+/* ===== Reviews ===== */
+function renderStarsInput(){
+  const box = document.getElementById('rv-stars');
+  if(!box) return;
+  box.innerHTML = [1,2,3,4,5].map(n =>
+    `<button type="button" onclick="setReviewRating(${n})" class="text-2xl leading-none transition ${n<=currentReviewRating?'text-[#B48A54]':'text-[#DFD6C7]'}">★</button>`
+  ).join('');
+}
+function setReviewRating(n){ currentReviewRating = n; renderStarsInput(); }
+
+async function loadProductReviews(productId){
+  const holder = document.getElementById('qv-reviews');
+  if(!holder) return;
+  holder.innerHTML = `<div class="text-center text-xs text-[#7D7469] py-4">جاري التحميل...</div>`;
+
+  const { data } = await sb.from('reviews')
+    .select('*')
+    .eq('product_id', productId)
+    .eq('status', 'approved')
+    .order('created_at', { ascending: false });
+
+  const reviews = data || [];
+  const avg = reviews.length
+    ? (reviews.reduce((s,r)=>s+r.rating,0)/reviews.length).toFixed(1)
+    : 0;
+
+  const listHtml = reviews.length
+    ? reviews.map(r => `
+        <div class="bg-white/70 border border-[#DFD6C7] p-4 mb-3">
+          <div class="flex items-center justify-between mb-1.5">
+            <div class="font-bold text-sm text-[#1C1917]">${escapeHtml(r.customer_name)}</div>
+            <div class="text-[#B48A54] text-xs leading-none">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+          </div>
+          <p class="text-xs text-[#3D3732] leading-relaxed whitespace-pre-line">${escapeHtml(r.comment)}</p>
+          <div class="text-[10px] text-[#7D7469] mt-2">${new Date(r.created_at).toLocaleDateString('ar-EG')}</div>
+        </div>`).join('')
+    : `<p class="text-xs text-[#7D7469] mb-4">${t('no_reviews_text','كن أول من يشاركنا رأيه!')}</p>`;
+
+  holder.innerHTML = `
+    <div class="mb-2 flex items-center justify-between">
+      <h3 class="brand-serif text-xl font-bold text-[#1C1917]">${t('reviews_section_title','آراء العملاء')}</h3>
+      ${reviews.length ? `<div class="text-xs font-bold"><span class="text-[#B48A54] text-base">★</span> ${avg} <span class="text-[#7D7469] font-normal">(${reviews.length} تقييم)</span></div>` : ''}
+    </div>
+
+    <div class="max-h-72 overflow-y-auto mt-4">${listHtml}</div>
+
+    <div class="bg-white border border-[#DFD6C7] p-4 mt-4">
+      <h4 class="font-bold text-sm text-[#1C1917] mb-3">${t('add_review_text','أضف تقييمك')}</h4>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">الاسم</label>
+          <input id="rv-name" type="text" maxlength="50" placeholder="اسمك" class="w-full input-soft px-3 py-2 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">تقييمك</label>
+          <div id="rv-stars" class="flex gap-1"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">رأيك</label>
+          <textarea id="rv-comment" rows="3" maxlength="500" placeholder="اكتب رأيك في العطر..." class="w-full input-soft px-3 py-2 text-xs"></textarea>
+        </div>
+        <button type="button" onclick="submitReview(${productId}, this)" class="w-full btn-gold py-2.5 text-sm">${t('submit_review_btn','إرسال التقييم')}</button>
+        <p class="text-[10px] text-[#7D7469] text-center mt-1">${t('review_pending_note','سيظهر تقييمك بعد مراجعة الإدارة')}</p>
+      </div>
+    </div>
+  `;
+
+  currentReviewRating = 0;
+  renderStarsInput();
+}
+
+async function submitReview(productId, btn){
+  const nameEl = document.getElementById('rv-name');
+  const commentEl = document.getElementById('rv-comment');
+  const name = (nameEl?.value || '').trim();
+  const comment = (commentEl?.value || '').trim();
+
+  if(!name) return toast('يرجى إدخال الاسم');
+  if(currentReviewRating < 1) return toast('يرجى اختيار تقييم (نجمة على الأقل)');
+  if(comment.length < 3) return toast('يرجى كتابة رأيك (3 أحرف على الأقل)');
+
+  const oldText = btn.textContent;
+  btn.disabled = true; btn.textContent = 'جاري الإرسال...';
+
+  try{
+    const { error } = await sb.from('reviews').insert([{
+      product_id: productId,
+      customer_name: name,
+      rating: currentReviewRating,
+      comment: comment,
+      status: 'pending',
+      created_at: new Date().toISOString()
+    }]);
+    if(error) throw error;
+
+    toast('✅ تم إرسال تقييمك! سيظهر بعد موافقة الإدارة');
+    nameEl.value = '';
+    commentEl.value = '';
+    currentReviewRating = 0;
+    renderStarsInput();
+  }catch(err){
+    alert('تعذر إرسال التقييم: ' + err.message);
+  }finally{
+    btn.disabled = false; btn.textContent = oldText;
+  }
 }
 
 /* ===== Cart ===== */
@@ -863,8 +1095,8 @@ async function loadReviews(){
   box.innerHTML=data.map(r=>`
     <div class="bg-[#F7F3EC] border border-[#DFD6C7] p-5">
       <div class="text-[#B48A54] text-sm mb-2">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
-      <p class="text-xs text-[#3D3732] leading-relaxed mb-3">"${r.comment}"</p>
-      <div class="text-[11px] font-bold text-[#1C1917]">${r.customer_name} <span class="text-[#7D7469] font-normal">— ${r.products?.name||''}</span></div>
+      <p class="text-xs text-[#3D3732] leading-relaxed mb-3">"${escapeHtml(r.comment)}"</p>
+      <div class="text-[11px] font-bold text-[#1C1917]">${escapeHtml(r.customer_name)} <span class="text-[#7D7469] font-normal">— ${r.products?.name||''}</span></div>
     </div>`).join('');
 }
 
