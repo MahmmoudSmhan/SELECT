@@ -44,20 +44,40 @@
   .modal-overlay.open{opacity:1;pointer-events:auto;visibility:visible;}
   .modal-box{transform:translateY(18px) scale(.98);transition:transform .3s cubic-bezier(.22,1,.36,1);}
   .modal-overlay.open .modal-box{transform:translateY(0) scale(1);}
-  /* Intro overlay */
   #intro-overlay{position:fixed;inset:0;z-index:999;background:#000;display:none;align-items:center;justify-content:center;opacity:1;transition:opacity .6s ease;}
   #intro-overlay.show{display:flex;}
   #intro-overlay.fade{opacity:0;pointer-events:none;}
   #intro-video{width:100%;height:100%;object-fit:cover;}
   #intro-skip{position:absolute;bottom:24px;right:24px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.25);cursor:pointer;}
   #intro-skip:hover{background:rgba(255,255,255,.3);}
-  .qv-thumb{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.75);border:1px solid rgba(28,25,23,.35);transition:all .2s;}
-  .qv-thumb.active{background:#1C1917;transform:scale(1.15);}
+  .qv-thumb{border-color:#DFD6C7;}
+  .qv-thumb.active{border-color:#1C1917;box-shadow:0 0 0 2px rgba(28,25,23,.15);}
+  #maintenance-overlay{position:fixed;inset:0;z-index:1000;background:var(--cream);display:none;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transition:opacity .3s ease;}
+  #maintenance-overlay.show{display:flex;opacity:1;}
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-<!-- Intro Video Overlay -->
+<!-- صيانة -->
+<div id="maintenance-overlay" dir="rtl">
+  <div class="max-w-md">
+    <div class="mb-6 flex justify-center items-center gap-2">
+      <img id="maint-logo" src="" alt="Logo" class="h-14 object-contain hidden">
+      <div id="maint-brand" class="brand-serif text-4xl text-[#1C1917]">SELECT</div>
+    </div>
+    <div class="w-16 h-16 mx-auto mb-6 rounded-full bg-[#EAE2D3] flex items-center justify-center text-2xl text-[#B48A54]">
+      <i class="fa-solid fa-screwdriver-wrench"></i>
+    </div>
+    <h1 id="maint-title" class="brand-serif text-3xl md:text-4xl text-[#1C1917] mb-3">نعتذر عن الإزعاج</h1>
+    <p id="maint-msg" class="text-sm text-[#7D7469] leading-relaxed mb-6"></p>
+    <div class="w-12 h-[1.5px] bg-[#C9A66B] mx-auto mb-6"></div>
+    <a id="maint-wa" href="#" target="_blank" rel="noopener" class="btn-espresso inline-flex items-center gap-2 px-6 py-3 text-sm rounded" style="display:none">
+      <i class="fa-brands fa-whatsapp text-lg"></i> تواصل معنا
+    </a>
+  </div>
+</div>
+
+<!-- Intro -->
 <div id="intro-overlay">
   <video id="intro-video" muted playsinline preload="auto"></video>
   <button id="intro-skip" type="button">تخطي</button>
@@ -254,7 +274,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let settings = {}, allProducts = [], currentCategory = 'all';
 let cart = JSON.parse(localStorage.getItem('select_cart') || '[]');
 let appliedCoupon = null;
-let qvImages = [], qvIndex = 0, qvProductId = null;
+let qvItems = [], qvIndex = 0;
 
 function normalizeWhatsAppNumber(value){
   let number = String(value||'').trim()
@@ -270,18 +290,20 @@ function normalizeWhatsAppNumber(value){
 const t = (k, fb='') => { const v = settings[k]; return (v===undefined||v===null||v==='')?fb:v; };
 const cur = () => t('currency','ج.م');
 const getWhatsAppNumber = () => normalizeWhatsAppNumber(settings.whatsapp_number || '');
-function waBaseLink(){ const n=getWhatsAppNumber(); return n?`https://wa.me/${n}`:'#'; }
 function waChatLink(text){ const n=getWhatsAppNumber(); if(!n) return '#'; return `https://wa.me/${n}?text=${encodeURIComponent(text||'')}`; }
 
-function getProductImages(p){
-  if(Array.isArray(p.images) && p.images.length) return p.images.filter(Boolean);
+function getImages(p){
+  let arr = p.images;
+  if(typeof arr === 'string'){ try{ arr = JSON.parse(arr); }catch(_){ arr = []; } }
+  if(Array.isArray(arr) && arr.length) return arr.filter(Boolean);
   return p.image_url ? [p.image_url] : [];
 }
 
 function toast(msg){ const el=document.getElementById('toast'); el.textContent=msg; el.style.opacity='1'; setTimeout(()=>el.style.opacity='0',2600); }
 function setTxt(id,val){ const e=document.getElementById(id); if(e) e.textContent=val; }
+function setPlc(id,val){ const e=document.getElementById(id); if(e) e.placeholder=val; }
 
-/* ================= INTRO VIDEO ================= */
+/* ===== Intro ===== */
 function maybeShowIntro(){
   const url = settings.intro_video_url;
   const enabled = settings.intro_video_enabled !== false;
@@ -312,12 +334,70 @@ function maybeShowIntro(){
   const p = vid.play(); if(p && p.catch) p.catch(()=>{});
 }
 
-/* ================= INIT ================= */
+/* ===== Maintenance ===== */
+function applyMaintenanceMode(){
+  const isMaint = settings.maintenance_mode === true;
+  const overlay = document.getElementById('maintenance-overlay');
+  if(!overlay) return;
+
+  if(isMaint){
+    const logoUrl = settings.logo_url || '';
+    const maintLogo = document.getElementById('maint-logo');
+    const maintBrand = document.getElementById('maint-brand');
+    if(logoUrl){
+      maintLogo.src = logoUrl;
+      maintLogo.classList.remove('hidden');
+      maintBrand.classList.add('hidden');
+    }else{
+      maintLogo.classList.add('hidden');
+      maintBrand.classList.remove('hidden');
+      maintBrand.textContent = settings.site_name || 'SELECT';
+    }
+    document.getElementById('maint-title').textContent = settings.maintenance_title || 'نعتذر عن الإزعاج';
+    document.getElementById('maint-msg').textContent = settings.maintenance_message || 'المتجر تحت الصيانة حالياً، سنعود قريباً إن شاء الله.';
+
+    const num = getWhatsAppNumber();
+    const waBtn = document.getElementById('maint-wa');
+    if(num){ waBtn.href = `https://wa.me/${num}`; waBtn.style.display = 'inline-flex'; }
+    else waBtn.style.display = 'none';
+
+    document.title = settings.maintenance_title || 'صيانة مؤقتة';
+    overlay.classList.add('show');
+    document.body.style.overflow = 'hidden';
+  }else{
+    overlay.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+}
+
+function watchMaintenanceRealtime(){
+  sb.channel('settings-live')
+    .on('postgres_changes', { event:'UPDATE', schema:'public', table:'settings' }, payload => {
+      if(!payload.new || payload.new.id !== 1) return;
+      const wasMaint = settings.maintenance_mode === true;
+      settings = { ...settings, ...payload.new };
+      settings.whatsapp_number = normalizeWhatsAppNumber(settings.whatsapp_number || '');
+      if((settings.maintenance_mode === true) !== wasMaint){
+        applyMaintenanceMode();
+        if(settings.maintenance_mode === true){
+          // إخفاء أي مودالات مفتوحة
+          document.getElementById('quick-modal').classList.remove('open');
+          document.getElementById('checkout-modal').classList.remove('open');
+          toggleCart(false);
+        }
+      }
+    })
+    .subscribe();
+}
+
+/* ===== Init ===== */
 async function init(){
   trackVisit();
   await Promise.all([loadSettings(), loadProducts(), loadBundles(), loadReviews()]);
   renderCart();
-  maybeShowIntro();
+  applyMaintenanceMode();
+  if(settings.maintenance_mode !== true) maybeShowIntro();
+  watchMaintenanceRealtime();
 }
 async function trackVisit(){ try{ await sb.from('visits').insert([{visited_at:new Date().toISOString()}]); }catch(_){} }
 
@@ -327,6 +407,7 @@ async function loadSettings(){
   settings.whatsapp_number = normalizeWhatsAppNumber(settings.whatsapp_number || '');
 
   document.title = t('page_title','SELECT | The Essence of Luxury');
+
   if(settings.top_bar_text){
     const tb=document.getElementById('top-bar'); tb.textContent=settings.top_bar_text; tb.classList.remove('hidden');
   }
@@ -353,7 +434,7 @@ async function loadSettings(){
   setTxt('mnav-winter', t('nav_mobile_winter','Winter'));
   setTxt('mnav-summer', t('nav_mobile_summer','Summer'));
   setTxt('mnav-forher', t('nav_mobile_forher','For Her'));
-  document.getElementById('search-input').placeholder = t('search_placeholder','ابحث عن عطر أو ماركة...');
+  setPlc('search-input', t('search_placeholder','ابحث عن عطر أو ماركة...'));
 
   const defaults = {
     1:'https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=900&auto=format&fit=crop',
@@ -386,7 +467,7 @@ async function loadSettings(){
   setTxt('footer-full-text', t('footer_full_text', `© SELECT FRAGRANCES ${t('footer_year','2024')}. جميع الحقوق محفوظة.`));
 
   setTxt('cart-title', t('cart_title','حقيبة التسوق'));
-  document.getElementById('coupon-input').placeholder = t('coupon_placeholder','كود الخصم');
+  setPlc('coupon-input', t('coupon_placeholder','كود الخصم'));
   setTxt('coupon-btn', t('coupon_btn','تطبيق'));
   setTxt('cart-total-label', t('cart_total_text','الإجمالي:'));
   setTxt('cart-checkout-btn', t('cart_checkout_btn','إتمام الطلب'));
@@ -474,15 +555,13 @@ function renderProducts(){
 
   grid.innerHTML = list.map(p=>{
     const out = Number(p.stock) <= 0;
-    const imgs = getProductImages(p);
-    const mainImg = imgs[0] || '';
-    const hoverImg = imgs[1] || '';
+    const imgs = getImages(p);
     let media;
     if(p.video_url){
-      media = `<video src="${p.video_url}" autoplay muted loop playsinline class="w-full h-full object-cover"></video>`;
-    }else if(mainImg){
-      media = `<img src="${mainImg}" loading="lazy" decoding="async" class="zoom" alt="${p.name}">
-               ${hoverImg ? `<img src="${hoverImg}" loading="lazy" decoding="async" class="absolute inset-0 opacity-0 group-hover:opacity-100" alt="${p.name}">` : ''}`;
+      media = `<video src="${p.video_url}" autoplay muted loop playsinline class="w-full h-full object-contain bg-black"></video>`;
+    }else if(imgs.length){
+      media = `<img src="${imgs[0]}" loading="lazy" decoding="async" class="zoom" alt="${p.name}">
+               ${imgs[1] ? `<img src="${imgs[1]}" loading="lazy" decoding="async" class="absolute inset-0 opacity-0 group-hover:opacity-100" alt="${p.name}">` : ''}`;
     }else{
       media = `<div class="text-[#B8B0A0] text-4xl"><i class="fa-solid fa-bottle-droplet"></i></div>`;
     }
@@ -524,12 +603,25 @@ function filterByCategory(cat, el){
 function scrollToProducts(cat){ filterByCategory(cat,null); document.getElementById('products')?.scrollIntoView({behavior:'smooth'}); }
 function toggleSearch(){ const bar=document.getElementById('search-bar'); bar.classList.toggle('hidden'); if(!bar.classList.contains('hidden')) document.getElementById('search-input').focus(); }
 
-/* ================= QUICK VIEW WITH GALLERY ================= */
+/* ===== Quick View Gallery ===== */
+function renderQvMain(){
+  const holder = document.getElementById('qv-main');
+  if(!holder) return;
+  const item = qvItems[qvIndex] || null;
+  if(!item){
+    holder.innerHTML = `<div class="text-[#B8B0A0] text-5xl"><i class="fa-solid fa-bottle-droplet"></i></div>`;
+    return;
+  }
+  if(item.type === 'video'){
+    holder.innerHTML = `<video src="${item.src}" controls autoplay muted loop playsinline class="w-full h-full object-contain bg-black"></video>`;
+  }else{
+    holder.innerHTML = `<img src="${item.src}" class="w-full h-full object-contain p-2" alt="">`;
+  }
+}
 function qvSet(i){
-  if(!qvImages.length) return;
-  qvIndex = ((i % qvImages.length) + qvImages.length) % qvImages.length;
-  const img = document.getElementById('qv-img');
-  if(img) img.src = qvImages[qvIndex];
+  if(!qvItems.length) return;
+  qvIndex = ((i % qvItems.length) + qvItems.length) % qvItems.length;
+  renderQvMain();
   document.querySelectorAll('.qv-thumb').forEach(b=>{
     b.classList.toggle('active', Number(b.dataset.i) === qvIndex);
   });
@@ -539,9 +631,11 @@ function qvStep(d){ qvSet(qvIndex + d); }
 function openQuickView(id){
   const p = allProducts.find(x=>Number(x.id)===Number(id));
   if(!p) return;
-  qvProductId = id;
-  qvImages = getProductImages(p);
+
+  qvItems = getImages(p).map(src=>({type:'img',src}));
+  if(p.video_url) qvItems.push({type:'video',src:p.video_url});
   qvIndex = 0;
+
   const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [{size:p.size||'100ml', price:p.price}];
   const num = getWhatsAppNumber();
   const showWa = num && settings.show_wa_order !== false;
@@ -549,30 +643,30 @@ function openQuickView(id){
     ? `<button type="button" onclick="orderViaWhatsApp(${p.id})" class="w-full border border-[#25D366] text-[#128C7E] font-bold py-2.5 text-sm rounded flex items-center justify-center gap-2 hover:bg-[#25D366] hover:text-white transition"><i class="fa-brands fa-whatsapp text-lg"></i> ${t('wa_order_btn_text','اطلب عبر واتساب')}</button>`
     : '';
 
-  let mediaHtml;
-  if(p.video_url && !qvImages.length){
-    mediaHtml = `<video src="${p.video_url}" autoplay muted loop playsinline class="w-full h-full object-cover"></video>`;
-  }else if(qvImages.length){
+  let mediaHtml = '';
+  if(qvItems.length){
     mediaHtml = `
       <div class="aspect-square bg-[#EAE2D3] overflow-hidden flex items-center justify-center relative">
-        <img id="qv-img" src="${qvImages[0]}" class="w-full h-full object-contain p-2" alt="${p.name}">
-        ${qvImages.length>1 ? `
+        <div id="qv-main" class="w-full h-full flex items-center justify-center"></div>
+        ${qvItems.length>1 ? `
           <button type="button" onclick="qvStep(-1)" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 rounded-full shadow flex items-center justify-center text-lg">‹</button>
           <button type="button" onclick="qvStep(1)" class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/90 rounded-full shadow flex items-center justify-center text-lg">›</button>
-          <div class="absolute bottom-2 inset-x-0 flex justify-center gap-1.5">
-            ${qvImages.map((u,i)=>`<button type="button" onclick="qvSet(${i})" class="qv-thumb ${i===0?'active':''}" data-i="${i}"></button>`).join('')}
-          </div>` : ''}
-      </div>`;
+        ` : ''}
+      </div>
+      ${qvItems.length>1 ? `
+        <div class="flex gap-2 p-3 overflow-x-auto bg-[#EAE2D3]/50">
+          ${qvItems.map((it,i)=>`
+            <button type="button" onclick="qvSet(${i})" class="qv-thumb ${i===0?'active':''} shrink-0 w-14 h-14 bg-white border rounded overflow-hidden flex items-center justify-center" data-i="${i}">
+              ${it.type==='video' ? `<i class="fa-solid fa-play text-[#1C1917]"></i>` : `<img src="${it.src}" class="w-full h-full object-contain p-0.5">`}
+            </button>`).join('')}
+        </div>` : ''}
+    `;
   }else{
     mediaHtml = `<div class="aspect-square bg-[#EAE2D3] flex items-center justify-center text-[#B8B0A0] text-5xl"><i class="fa-solid fa-bottle-droplet"></i></div>`;
   }
 
   document.getElementById('quick-content').innerHTML = `
-    <div>${mediaHtml}
-      ${qvImages.length>1 ? `<div class="flex gap-2 p-3 overflow-x-auto bg-[#EAE2D3]/50">
-        ${qvImages.map((u,i)=>`<button type="button" onclick="qvSet(${i})" class="shrink-0 w-14 h-14 bg-white border rounded overflow-hidden"><img src="${u}" class="w-full h-full object-contain p-0.5"></button>`).join('')}
-      </div>` : ''}
-    </div>
+    <div>${mediaHtml}</div>
     <div class="p-6 md:p-8 flex flex-col justify-between">
       <div>
         <span class="text-[11px] tracking-[0.2em] uppercase text-[#B48A54] font-bold">${p.brand||''}</span>
@@ -597,8 +691,10 @@ function openQuickView(id){
   `;
   window._qvSize = variants[0].size;
   window._qvPrice = variants[0].price;
+  renderQvMain();
   document.getElementById('quick-modal').classList.add('open');
 }
+
 function selectQvVariant(idx,price,size){
   window._qvSize = size; window._qvPrice = price;
   document.getElementById('qv-price').textContent = `${price} ${cur()}`;
@@ -622,6 +718,7 @@ function orderViaWhatsApp(productId){
   window.open(waChatLink(msg), '_blank', 'noopener');
 }
 
+/* ===== Cart ===== */
 function addToCart(productId, customSize, customPrice){
   const p = allProducts.find(x=>Number(x.id)===Number(productId));
   if(!p) return;
@@ -629,7 +726,7 @@ function addToCart(productId, customSize, customPrice){
   const price = Number(customPrice || p.price);
   const key = `${p.id}_${size}`;
   const existing = cart.find(i=>i.key===key);
-  const imgs = getProductImages(p);
+  const imgs = getImages(p);
   if(existing) existing.qty++;
   else cart.push({key,id:p.id,name:p.name,size,price,qty:1,image:imgs[0]||''});
   saveCart(); closeQuickView();
@@ -648,7 +745,7 @@ function renderCart(){
   }
   box.innerHTML = cart.map((item,idx)=>`
     <div class="flex gap-3 bg-white/70 p-3 border border-[#DFD6C7]">
-      <img src="${item.image}" class="w-16 h-16 object-contain bg-[#EAE2D3] p-1">
+      ${item.image ? `<img src="${item.image}" class="w-16 h-16 object-contain bg-[#EAE2D3] p-1">` : `<div class="w-16 h-16 bg-[#EAE2D3] flex items-center justify-center text-[#B8B0A0]"><i class="fa-solid fa-bottle-droplet"></i></div>`}
       <div class="flex-1 text-xs">
         <div class="font-bold">${item.name}</div>
         <div class="text-[#7D7469] mt-0.5">${item.size}</div>
@@ -686,6 +783,7 @@ async function applyCoupon(){
   msg.className='text-xs font-bold text-green-700 block';
 }
 
+/* ===== Checkout ===== */
 function openCheckout(){ if(!cart.length) return toast(t('cart_empty_toast','الحقيبة فارغة')); toggleCart(false); updateCheckoutTotals(); document.getElementById('checkout-modal').classList.add('open'); }
 function closeCheckout(){ document.getElementById('checkout-modal').classList.remove('open'); }
 
@@ -736,6 +834,7 @@ async function submitOrder(e){
   }finally{ btn.disabled=false; btn.textContent=old; }
 }
 
+/* ===== Bundles & Reviews ===== */
 async function loadBundles(){
   const {data}=await sb.from('bundles').select('*').eq('active',true);
   if(!data||!data.length) return;
